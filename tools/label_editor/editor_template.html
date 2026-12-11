@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="A temporary drag-and-drop editor for the text labels on a static print map. Drag or nudge labels over an unlabeled map image, see where each one started, and copy the new positions as JSON. Works like a cartographer's label-placement tool.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/400-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/fira-sans@5.3.1/700.css">
+<style>
+  :root { color-scheme: light; --ink:#1c1f22; --mute:#5d646b; --rule:#d9d4ca; --accent:#c2410c; --bg:#f6f4ef; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink);
+    font-family: 'Fira Sans', system-ui, sans-serif; font-size: 14px; }
+  .app { display: grid; grid-template-columns: minmax(0, 1fr) 340px; height: 100vh; }
+  @media (max-width: 860px) { .app { grid-template-columns: 1fr; grid-template-rows: 62vh auto; height: auto; } }
+  .viewport { overflow: auto; background: #dcd8cf; position: relative; }
+  .map { position: relative; margin: 16px auto; box-shadow: 0 1px 6px rgba(0,0,0,.25); background: #fff; user-select: none; -webkit-user-select: none; }
+  .map img { display: block; width: 100%; height: auto; pointer-events: none; }
+  .lbl { position: absolute; white-space: pre; line-height: 1.05; cursor: grab; touch-action: none; padding: 1px 2px; border-radius: 2px; }
+  .lbl:hover { outline: 1px dashed rgba(194,65,12,.55); }
+  .lbl.moved { outline: 1px solid rgba(194,65,12,.6); }
+  .lbl.sel { outline: 2px solid var(--accent); cursor: grabbing; }
+  .lbl.hidden { display: none; }
+  svg.ghosts { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .panel { border-left: 1px solid var(--rule); background: #fff; padding: 16px 18px 24px; overflow: auto; }
+  @media (max-width: 860px) { .panel { border-left: 0; border-top: 1px solid var(--rule); } }
+  h1 { font-size: 17px; margin: 0 0 2px; }
+  .kicker { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  p.help { color: var(--mute); font-size: 12.5px; line-height: 1.45; margin: 8px 0 12px; }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0; }
+  button { font: inherit; font-size: 13px; border: 1px solid var(--rule); background: #fff; color: var(--ink); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover { border-color: #b9b2a5; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  button:disabled { opacity: .45; cursor: default; }
+  .sec { border-top: 1px solid var(--rule); margin-top: 14px; padding-top: 12px; }
+  .sec h2 { font-size: 13px; margin: 0 0 6px; }
+  .sel-info { font-size: 13px; min-height: 38px; }
+  .sel-info .t { font-weight: 700; }
+  .sel-info .n { color: var(--mute); font-size: 12px; }
+  .nudge { display: grid; grid-template-columns: repeat(3, 38px); gap: 4px; }
+  .nudge button { padding: 6px 0; }
+  label.grp { display: flex; gap: 6px; align-items: center; font-size: 12.5px; margin: 3px 0; }
+  textarea { width: 100%; height: 150px; font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; border: 1px solid var(--rule); border-radius: 6px; padding: 8px; resize: vertical; }
+  .count { color: var(--mute); font-size: 12px; }
+  .ok { color: #1f7a3a; font-size: 12px; min-height: 16px; }
+  ul.moved { list-style: none; padding: 0; margin: 4px 0 0; font-size: 12px; max-height: 140px; overflow: auto; }
+  ul.moved li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dotted var(--rule); cursor: pointer; }
+  ul.moved li span:last-child { color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="viewport" id="vp">
+    <div class="map" id="map">
+      <img src="__IMG__" alt="Map frame without labels">
+      <svg class="ghosts" id="ghosts"></svg>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="kicker">Temporary workspace</div>
+    <h1 id="title"></h1>
+    <p class="help">Drag any label to move it. Tap a label to select it, then nudge it with the arrows (or your arrow keys; hold Shift for bigger steps). Double-click a label to put it back. Small orange dots mark where moved labels started.</p>
+    <div class="row">
+      <button id="zout" aria-label="Zoom out">−</button>
+      <button id="zfit">Fit</button>
+      <button id="zin" aria-label="Zoom in">+</button>
+      <span class="count" id="zlabel"></span>
+    </div>
+
+    <div class="sec">
+      <h2>Selected label</h2>
+      <div class="sel-info" id="selinfo"><span class="n">Nothing selected.</span></div>
+      <div class="row">
+        <div class="nudge">
+          <span></span><button data-n="0,1" aria-label="Nudge up">↑</button><span></span>
+          <button data-n="-1,0" aria-label="Nudge left">←</button><button id="resetSel" title="Back to the automatic spot">⟲</button><button data-n="1,0" aria-label="Nudge right">→</button>
+          <span></span><button data-n="0,-1" aria-label="Nudge down">↓</button><span></span>
+        </div>
+        <div class="count" style="margin-left:8px">Step: 40 ft<br>Shift: 200 ft</div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Show labels</h2>
+      <div id="groups"></div>
+    </div>
+
+    <div class="sec">
+      <h2>Moved labels <span class="count" id="mcount"></span></h2>
+      <ul class="moved" id="mlist"></ul>
+      <div class="row" style="margin-top:8px">
+        <button id="resetAll">Reset all</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Send these positions back</h2>
+      <p class="help" style="margin-top:0">Copy this text and paste it into the chat. It becomes <code id="ofile"></code>, which the layout script reads.</p>
+      <textarea id="out" readonly></textarea>
+      <div class="row"><button class="primary" id="copy">Copy positions</button><span class="ok" id="copied"></span></div>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="data">__DATA__</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const [xmin, ymin, xmax, ymax] = D.extent, FW = D.frame_in[0];
+  const STORE = 'label-editor:' + D.key;
+  const mapEl = document.getElementById('map'), vp = document.getElementById('vp'), ghosts = document.getElementById('ghosts');
+  document.getElementById('title').textContent = D.map;
+  document.getElementById('ofile').textContent = D.override_file;
+
+  const L = D.labels.map(l => ({ ...l, pos: [l.x, l.y] }));
+  const byId = Object.fromEntries(L.map(l => [l.id, l]));
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+    for (const [id, p] of Object.entries(saved)) if (byId[id]) byId[id].pos = p;
+  } catch (e) { /* storage unavailable: start from the script's positions */ }
+
+  let zoom = 1, sel = null;
+  const isMoved = l => Math.hypot(l.pos[0] - l.auto[0], l.pos[1] - l.auto[1]) > 1;
+
+  // ---------- elements ----------
+  for (const l of L) {
+    const el = document.createElement('div');
+    el.className = 'lbl'; el.textContent = l.text; el.title = l.note ? l.note + ' · ' + l.group : l.group;
+    el.style.color = l.color; el.style.fontWeight = l.weight === 'bold' ? 700 : 400;
+    el.style.fontStyle = l.style === 'italic' ? 'italic' : 'normal';
+    l.el = el; mapEl.appendChild(el);
+    el.addEventListener('pointerdown', ev => startDrag(ev, l));
+    el.addEventListener('dblclick', () => { l.pos = [...l.auto]; place(l); changed(); select(l); });
+  }
+
+  function haloShadow(px, color) {
+    const s = [];
+    for (let a = 0; a < 16; a++) { const t = a / 16 * 2 * Math.PI; s.push(`${(Math.cos(t) * px).toFixed(2)}px ${(Math.sin(t) * px).toFixed(2)}px 0 ${color}`); }
+    return s.join(',');
+  }
+  function size() {
+    const avail = vp.clientWidth - 32;
+    const aspect = D.frame_in[1] / D.frame_in[0];
+    let w = avail;
+    if (window.innerWidth > 860) w = Math.min(avail, (vp.clientHeight - 32) / aspect);
+    mapEl.style.width = Math.round(w * zoom) + 'px';
+    document.getElementById('zlabel').textContent = Math.round(zoom * 100) + '%';
+    const ppi = mapEl.clientWidth / FW;
+    for (const l of L) {
+      l.el.style.fontSize = (l.fs / 72 * ppi).toFixed(2) + 'px';
+      l.el.style.textShadow = haloShadow(l.halo[0] / 2 / 72 * ppi, l.halo[1]);
+      place(l);
+    }
+    drawGhosts();
+  }
+  function place(l) {
+    const fx = (l.pos[0] - xmin) / (xmax - xmin), fy = (ymax - l.pos[1]) / (ymax - ymin);
+    l.el.style.left = (fx * 100) + '%'; l.el.style.top = (fy * 100) + '%';
+    const ty = l.va === 'bottom' ? '-100%' : l.va === 'top' ? '0' : '-50%';
+    l.el.style.transform = `translate(-50%, ${ty}) rotate(${-l.rotation}deg)`;
+    l.el.style.transformOrigin = l.va === 'bottom' ? '50% 100%' : '50% 50%';
+    l.el.classList.toggle('moved', isMoved(l));
+  }
+  function drawGhosts() {
+    const W = mapEl.clientWidth, H = mapEl.clientHeight;
+    ghosts.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const sx = x => (x - xmin) / (xmax - xmin) * W, sy = y => (ymax - y) / (ymax - ymin) * H;
+    ghosts.innerHTML = L.filter(isMoved).map(l =>
+      `<line x1="${sx(l.auto[0])}" y1="${sy(l.auto[1])}" x2="${sx(l.pos[0])}" y2="${sy(l.pos[1])}" stroke="#c2410c" stroke-width="1" stroke-dasharray="3 3" opacity=".7"/>` +
+      `<circle cx="${sx(l.auto[0])}" cy="${sy(l.auto[1])}" r="3.5" fill="#c2410c" opacity=".85"/>`).join('');
+  }
+
+  // ---------- dragging ----------
+  function startDrag(ev, l) {
+    ev.preventDefault(); select(l);
+    const el = l.el; el.setPointerCapture(ev.pointerId);
+    const W = mapEl.clientWidth, H = mapEl.clientHeight;
+    const sx = ev.clientX, sy = ev.clientY, p0 = [...l.pos];
+    const move = e => {
+      l.pos = [p0[0] + (e.clientX - sx) / W * (xmax - xmin), p0[1] - (e.clientY - sy) / H * (ymax - ymin)];
+      place(l); drawGhosts();
+    };
+    const up = () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up); changed(); };
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+
+  // ---------- selection & nudging ----------
+  function select(l) {
+    if (sel) sel.el.classList.remove('sel');
+    sel = l; if (l) l.el.classList.add('sel');
+    const info = document.getElementById('selinfo');
+    info.innerHTML = l ? `<div class="t"></div><div class="n"></div>` : '<span class="n">Nothing selected.</span>';
+    if (l) {
+      info.querySelector('.t').textContent = l.text + (isMoved(l) ? '  (moved)' : '');
+      info.querySelector('.n').textContent = (l.note ? l.note + ' · ' : '') + l.group;
+    }
+  }
+  function nudge(dx, dy, big) {
+    if (!sel) return; const st = big ? 200 : 40;
+    sel.pos = [sel.pos[0] + dx * st, sel.pos[1] + dy * st]; place(sel); changed(); select(sel);
+  }
+  document.querySelectorAll('[data-n]').forEach(b => b.addEventListener('click', e => {
+    const [dx, dy] = b.dataset.n.split(',').map(Number); nudge(dx, dy, e.shiftKey);
+  }));
+  document.getElementById('resetSel').addEventListener('click', () => { if (sel) { sel.pos = [...sel.auto]; place(sel); changed(); select(sel); } });
+  document.addEventListener('keydown', e => {
+    const k = { ArrowUp: [0, 1], ArrowDown: [0, -1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (k && sel && document.activeElement.tagName !== 'TEXTAREA') { e.preventDefault(); nudge(k[0], k[1], e.shiftKey); }
+    if (e.key === 'Escape') select(null);
+  });
+  mapEl.addEventListener('pointerdown', e => { if (e.target === mapEl || e.target.tagName === 'IMG') select(null); });
+
+  // ---------- groups ----------
+  const groups = [...new Set(L.map(l => l.group))];
+  const gEl = document.getElementById('groups');
+  for (const g of groups) {
+    const n = L.filter(l => l.group === g).length;
+    const lab = document.createElement('label'); lab.className = 'grp';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true;
+    cb.addEventListener('change', () => L.filter(l => l.group === g).forEach(l => l.el.classList.toggle('hidden', !cb.checked)));
+    lab.appendChild(cb); lab.appendChild(document.createTextNode(`${g} (${n})`)); gEl.appendChild(lab);
+  }
+
+  // ---------- output ----------
+  const out = document.getElementById('out');
+  function changed() {
+    const moved = L.filter(isMoved);
+    const o = {}; for (const l of moved) o[l.id] = [Math.round(l.pos[0]), Math.round(l.pos[1])];
+    out.value = JSON.stringify(o, null, 1);
+    document.getElementById('mcount').textContent = `(${moved.length})`;
+    const ul = document.getElementById('mlist'); ul.innerHTML = '';
+    for (const l of moved) {
+      const li = document.createElement('li');
+      const a = document.createElement('span'); a.textContent = l.text;
+      const d = Math.hypot(l.pos[0] - l.auto[0], l.pos[1] - l.auto[1]);
+      const b = document.createElement('span'); b.textContent = `${Math.round(d).toLocaleString()} ft`;
+      li.appendChild(a); li.appendChild(b); li.addEventListener('click', () => { select(l); l.el.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' }); });
+      ul.appendChild(li);
+    }
+    try { localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(L.map(l => [l.id, l.pos])))); } catch (e) {}
+    drawGhosts();
+  }
+  let armed = false;
+  const ra = document.getElementById('resetAll');
+  ra.addEventListener('click', () => {
+    if (!armed) { armed = true; ra.textContent = 'Tap again to reset all'; setTimeout(() => { armed = false; ra.textContent = 'Reset all'; }, 3000); return; }
+    armed = false; ra.textContent = 'Reset all';
+    for (const l of L) { l.pos = [...l.auto]; place(l); } changed(); select(null);
+  });
+  document.getElementById('copy').addEventListener('click', async () => {
+    const msg = document.getElementById('copied');
+    try { await navigator.clipboard.writeText(out.value); msg.textContent = 'Copied.'; }
+    catch (e) { out.focus(); out.select(); msg.textContent = 'Text selected: press Ctrl/Cmd+C to copy.'; }
+    setTimeout(() => { msg.textContent = ''; }, 3000);
+  });
+
+  // ---------- zoom ----------
+  document.getElementById('zin').addEventListener('click', () => { zoom = Math.min(4, zoom * 1.4); size(); });
+  document.getElementById('zout').addEventListener('click', () => { zoom = Math.max(0.6, zoom / 1.4); size(); });
+  document.getElementById('zfit').addEventListener('click', () => { zoom = 1; size(); });
+  window.addEventListener('resize', size);
+  const img = mapEl.querySelector('img');
+  if (img.complete) size(); else img.addEventListener('load', size);
+  if (document.fonts) document.fonts.ready.then(size);
+  changed();
+})();
+</script>
+</body>
+</html>

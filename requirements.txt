@@ -1,0 +1,8 @@
+# Python 3.11+. Versions used for the December 2026 run in comments.
+shapely>=2.0        # 2.2.0
+geopandas>=1.0      # 1.2.1
+pyogrio>=0.9        # 0.13.0
+pyproj>=3.6         # 3.8.0
+pandas>=2.0         # 3.0.5
+networkx>=3.2       # 3.7
+matplotlib>=3.8     # 3.11.2   (layouts use the Fira Sans typeface if installed)

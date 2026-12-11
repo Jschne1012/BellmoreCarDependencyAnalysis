@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bellmore 11710 Car Dependency Study</title>
+<meta name="claude:search" content="An interactive GIS study of car dependency in Bellmore and North Bellmore, New York (ZIP 11710). Switch between map themes such as population density, household income and its distribution, commute mode by worker earnings, vehicles per household, commute mode, the EPA walkability index and 15-minute walking and cycling access, and overlay transit routes and stop frequency, street-network walksheds, fatal crashes, surface parking, daily destinations and rail-corridor crossings. Includes NYSDOT traffic volumes. Works like a planning department's existing-conditions atlas or a transportation planning portfolio map.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+/* VOICE: a planning department's existing-conditions atlas, clear and quiet
+   IDEA: the study's map plate with a findings sidebar, like a planning report page
+   PICTURE: the map itself, edge to edge, one theme at a time
+   COLOUR and TYPE: basemap colours; sequential tints per theme; Public Sans
+   LAYOUT: map full screen; panel left on wide screens, bottom sheet on phones */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#16181b);--ink:light-dark(#1c1f22,#eceae4);--mute:light-dark(#5d646b,#a3a9ae);--line:light-dark(#dcd8cf,#33373c);--acc:#c2410c;--card:light-dark(#f1eee7,#1f2226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#e9e5dc;color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif;overflow:hidden}
+#map{position:fixed;inset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="map" role="region" aria-label="Map of Bellmore, NY"></div>
+
+<style>
+.panel{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));width:360px;max-height:calc(100% - 24px);overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 24px #0002}
+.head{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:start}
+.head h1{font-size:20px;line-height:1.1;margin:0;font-weight:700}
+.head p{margin:3px 0 0;color:var(--mute);font-size:13px}
+.tog{margin-left:auto;display:none;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;min-width:44px;min-height:44px;font:inherit;font-size:13px}
+.sec{padding:12px 16px;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h2{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:600}
+details.sec>summary{cursor:pointer;font-size:13px;color:var(--mute);font-weight:600;min-height:28px;list-style-position:inside}
+details.sec[open]>summary{margin-bottom:8px}
+.row{display:flex;align-items:center;gap:10px;min-height:40px}
+.row input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.row label{flex:1}
+.row small{color:var(--mute);font-size:13px;text-align:right}
+select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#0e1012);color:var(--ink);min-height:44px}
+.lg{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center;font-size:14px;margin-top:10px}
+.sw{width:16px;height:12px;border-radius:2px;border:1px solid #0003}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.lg .n{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kf div{background:var(--card);border-radius:8px;padding:9px 10px}
+.kf b{display:block;font-size:22px;line-height:1.1;font-variant-numeric:tabular-nums}
+.kf span{display:block;font-size:13px;color:var(--mute);margin-top:3px;line-height:1.3}
+.kf .wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{color:var(--mute);font-weight:600}
+.srch input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:light-dark(#fff,#0e1012);color:var(--ink)}
+.res{list-style:none;margin:6px 0 0;padding:0;max-height:180px;overflow:auto}
+.res button{width:100%;text-align:left;font:inherit;font-size:14px;padding:9px 6px;min-height:40px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.res button:focus-visible,.tog:focus-visible,.srch input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.ln{width:16px;height:4px;border-radius:2px}.ln.rail{height:6px;background-image:repeating-linear-gradient(90deg,transparent 0 4px,#fff 4px 6px)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.chip{color:#fff;border-radius:4px;padding:1px 6px;font-size:13px;font-weight:600}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:8px;font-size:14px}
+.bar .t{height:8px;border-radius:4px;background:var(--line);grid-column:1/-1;overflow:hidden}.bar .t i{display:block;height:100%;border-radius:4px}
+.bar b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stk{display:flex;height:14px;border-radius:3px;overflow:hidden;margin:3px 0 8px}.stk i{display:block;height:100%}
+.ib{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:3px 8px;align-items:center;font-size:13px}
+.ib .tr{height:10px;background:var(--line);border-radius:3px;position:relative}.ib .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#2ca25f}.ib .tr s{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink)}
+.ib b{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.note{margin:8px 0 0;font-size:13px;color:var(--mute)}
+.src{font-size:13px;color:var(--mute);margin:0;padding-left:18px}
+.src li{margin:0 0 6px}.src b{color:var(--ink);font-weight:600}
+.src .ok{color:#15803d}.src .next{color:var(--acc)}
+.load{position:fixed;z-index:6;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:13px;box-shadow:0 4px 14px #0002}
+.maplibregl-popup-content{font:14px/1.4 "Public Sans",system-ui,sans-serif;color:#1c1f22;padding:12px 14px;max-width:290px}
+.maplibregl-popup-content b{display:block;font-size:15px;margin-bottom:4px}
+.maplibregl-popup-content dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0}
+.maplibregl-popup-content dt{color:#5d646b}.maplibregl-popup-content dd{margin:0}
+.maplibregl-popup-content table{font-size:13px;margin-top:6px}.maplibregl-popup-content th{color:#5d646b}
+.maplibregl-popup-content th,.maplibregl-popup-content td{border-color:#e4e0d8}
+@media(max-width:600px){
+ .panel{top:auto;bottom:0;left:0;right:0;width:auto;max-height:62%;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom)}
+ .tog{display:block}
+ .panel.min .sec{display:none}
+ .panel.min .sec.theme{display:block;padding-top:8px}
+ .panel.min .head{padding-bottom:6px}.panel.min .head p,.panel.min .sec.theme h2,.panel.min #tnote{display:none}
+ .panel.min .lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-top:8px}.panel.min .lg .n{display:none}
+ .panel.min .lg>span:not(.sw):not(.n){margin-left:-6px}
+ .load{bottom:auto;top:max(12px,env(safe-area-inset-top))}
+ .maplibregl-ctrl-bottom-right,.maplibregl-ctrl-bottom-left{bottom:calc(190px + env(safe-area-inset-bottom))}
+}
+</style>
+<aside class="panel min" id="panel">
+ <div class="head">
+  <div><h1>Bellmore · 11710</h1><p>How car-dependent is it, and who can walk to what?</p></div>
+  <button class="tog" id="tog" aria-expanded="false" aria-controls="panel">More</button>
+ </div>
+ <div class="sec theme">
+  <h2>Map theme</h2>
+  <select id="theme" aria-label="Map theme">
+   <option value="walk15">15-minute walk: daily needs reached</option>
+   <option value="low15">15-minute bike, low-stress streets</option>
+   <option value="bike15">15-minute bike, any road</option>
+   <option value="veh">Vehicles per household</option>
+   <option value="veh2">Households with 2+ vehicles</option>
+   <option value="drove">Commute by car</option>
+   <option value="tt">Average commute time</option>
+   <option value="inc">Median household income</option>
+   <option value="idist">Household income distribution</option>
+   <option value="cearn">Commute by car, by worker earnings</option>
+   <option value="dens">Population density</option>
+   <option value="nwi">EPA National Walkability Index</option>
+   <option value="cls">Property class</option>
+   <option value="none">None</option>
+  </select>
+  <select id="sub" aria-label="Theme detail" hidden style="margin-top:8px"></select>
+  <div class="lg" id="tlg"></div>
+  <p class="note" id="tnote"></p>
+ </div>
+ <div class="sec">
+  <h2>Key findings</h2>
+  <div class="kf" id="kf"><div class="wide"><span>Loading…</span></div></div>
+ </div>
+ <div class="sec">
+  <h2>Overlays</h2>
+  <div class="row"><input type="checkbox" id="o-catch" checked><label for="o-catch">Transit walksheds</label><small>¼ mi bus · ½ mi rail</small></div>
+  <div class="row"><input type="checkbox" id="o-cstreet"><label for="o-cstreet">Walkshed streets</label><small>reached on foot</small></div>
+  <div class="row"><input type="checkbox" id="o-routes" checked><label for="o-routes">Transit routes</label><small>GTFS</small></div>
+  <div class="row"><input type="checkbox" id="o-stops" checked><label for="o-stops">Stops by frequency</label><small>weekday</small></div>
+  <div class="row"><input type="checkbox" id="o-dest"><label for="o-dest">Daily destinations</label><small>OSM</small></div>
+  <div class="row"><input type="checkbox" id="o-crash" checked><label for="o-crash">Fatal crashes</label><small>2018–2023</small></div>
+  <div class="row"><input type="checkbox" id="o-aadt"><label for="o-aadt">Traffic volumes</label><small>NYSDOT 2019</small></div>
+  <div class="row"><input type="checkbox" id="o-park"><label for="o-park">Surface parking</label><small>OSM</small></div>
+  <div class="row"><input type="checkbox" id="o-cross"><label for="o-cross">Rail corridor crossings</label><small>LIRR / Sunrise</small></div>
+  <div class="row"><input type="checkbox" id="o-zcta" checked><label for="o-zcta">11710 boundary</label><small>Census 2020</small></div>
+  <div class="row"><input type="checkbox" id="o-base" checked><label for="o-base">Basemap labels</label><small>Liberty</small></div>
+  <div class="lg" id="olg"></div>
+ </div>
+ <details class="sec" open>
+  <summary>15-minute access to daily needs</summary>
+  <table id="t15"></table>
+  <p class="note">Share of 11710 residents who can reach at least one of each within 15 minutes. Walking at 3 mph (262 ft a minute), cycling at 9.3 mph (820 ft a minute). Low-stress cycling avoids riding along arterials without bike lanes but allows crossing them.</p>
+ </details>
+ <details class="sec" open>
+  <summary>Residents within walking distance of transit</summary>
+  <div id="cs"></div>
+ </details>
+ <details class="sec">
+  <summary>Transit routes and service</summary>
+  <div class="lg" id="tl"></div>
+  <p class="note" id="fnote"></p>
+ </details>
+ <details class="sec" open>
+  <summary>Income and commuting</summary>
+  <h2 style="margin-top:4px">Households by income</h2>
+  <div id="idist"></div>
+  <h2 style="margin-top:14px">How workers commute, by their earnings</h2>
+  <div id="cearn"></div>
+  <p class="note">ACS 2020–2024 5-year: table B19001 for income (households; 11710 compared with Nassau County) and B08119 for commuting (workers 16 and over, by their own earnings). Estimates for single block groups and tracts carry wide margins of error.</p>
+ </details>
+ <details class="sec">
+  <summary>Cars and commuting: 11710 compared</summary>
+  <table id="tacs"></table>
+  <p class="note">American Community Survey 2020–2024 5-year estimates. 11710 values are for the whole ZIP area; margins of error apply.</p>
+ </details>
+ <details class="sec">
+  <summary>Streets, crossings and parking</summary>
+  <table id="tdes"></table>
+ </details>
+ <div class="sec">
+  <h2>Find an address</h2>
+  <div class="srch"><input id="q" type="search" placeholder="e.g. 2143 Waltoffer" autocomplete="off" aria-label="Search parcel address"></div>
+  <ul class="res" id="res"></ul>
+ </div>
+ <details class="sec">
+  <summary>Methods and datasets</summary>
+  <p class="note" style="margin-top:0">All measurement (walking and cycling distances, walksheds, buffers, areas, parcel and block shares) is done in NAD83 / New York Long Island state plane, US survey feet (EPSG:2263). The web map displays in Web Mercator because browser map libraries draw only in that projection; a GeoPackage of every layer in EPSG:2263 (US survey feet) accompanies this study for ArcGIS Pro or QGIS.</p>
+  <ol class="src">
+   <li><b>Basemap</b>: OpenFreeMap Liberty, OpenStreetMap data (tiles from 22 Nov 2026, bundled).</li>
+   <li><b>Parcels</b>: Nassau County GIS, Parcels_2026_Clean, addresses ending in 11710, kept when their interior point is inside the boundary.</li>
+   <li><b>11710 boundary</b>: US Census Bureau TIGERweb, 2020 ZIP Code Tabulation Area.</li>
+   <li><b>Population</b>: 2020 Census blocks (POP100, HU100). Each block's residents are placed on its residential parcels by estimated housing units (one-family 1, two-family 2, three-family 3, mixed-use with apartment 1; apartment buildings share the block's remaining units by lot area). 39 residents in 4 blocks without residential parcels stay at the block centre.</li>
+   <li><b>Street networks</b>: OpenStreetMap streets, paths and crossings (VK Overpass mirror, 9 Dec 2026). Walking excludes expressways, parkways and private ways. Cycling excludes expressways, steps and footways not open to bikes. Low-stress cycling also excludes riding along trunk, primary and secondary roads without bike lanes, and tertiary roads posted above 30 mph.</li>
+   <li><b>Transit</b>: MTA LIRR GTFS (GO203_26) and NICE Bus GTFS (16 Nov 2026 to 9 Jan 2027). Frequency counts departures on Wed 9 Dec, Sat 12 Dec and Sun 13 Dec 2026; midday is 9 am to 3 pm.</li>
+   <li><b>Walksheds</b>: ¼ mile walk from bus stops and ½ mile from LIRR stations along the OSM walking network, including 14 stops just outside 11710. ¼ mile is 1,320 ft and ½ mile 2,640 ft of walking. Land within 164 ft of each reached street, smoothed (115 ft closing, 66 ft opening). One manual edit opens the enclosed gap south of Merrick Rd + Argyle Pl. Residents counted by parcel.</li>
+   <li><b>15-minute access</b>: network travel time from each residential parcel to the nearest destination in 8 categories from OpenStreetMap (groceries, pharmacy, school, park or playground, library, healthcare, café or restaurant, post office or bank), including destinations outside 11710.</li>
+   <li><b>Cars, income and commuting</b>: ACS 2020–2024 5-year via Census Reporter: B19013 (median household income), B19001 (household income distribution), B25044 (vehicles), B08301 (commute mode), B08303 (commute time) by block group; B08119 (commute mode by workers' earnings) by census tract. Block groups and 2020 tracts from TIGERweb.</li>
+   <li><b>Walkability index</b>: US EPA Smart Location Database v3 National Walkability Index by block group (2019 inputs).</li>
+   <li><b>Fatal crashes</b>: Nassau County Department of Health, motor vehicle fatalities 2018–2023.</li>
+   <li><b>Traffic volumes</b>: NYSDOT 2019 annual average daily traffic (all directions combined; latest actual counts 2015–2019), as republished unchanged by NYS DEC on ArcGIS Online for the Hempstead area. NYSDOT's own server refuses connections from this workspace.</li>
+  </ol>
+ </details>
+</aside>
+<div class="load" id="load" role="status">Loading parcels…</div>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const title=s=>String(s).toLowerCase().replace(/\b\w/g,c=>c.toUpperCase());
+const fmt=n=>Number(n).toLocaleString();
+const money=n=>n==null?'No estimate':n>=250001?'$250,000+':'$'+fmt(Math.round(n));
+const mins=m=>m==null||m>=99?'30+':String(m);
+const GROUPS=[[2,'Residential','#f2c14e'],[3,'Vacant land','#c9c3b3'],[4,'Commercial','#e0573b'],[5,'Recreation & entertainment','#d97fb6'],[6,'Community services','#4f7fd1'],[7,'Industrial','#8a5cc2'],[8,'Public services','#2a9d8f'],[9,'Parks & conservation','#4f9a4a'],[0,'Unclassified','#999999']];
+const NAMES={210:'One-family residence',215:'One-family with accessory apartment',220:'Two-family residence',230:'Three-family residence',280:'Multi-purpose residential',311:'Residential vacant land',312:'Residential land with small improvement',330:'Vacant land, commercial area',411:'Apartments'};
+const CATS=[['grocery','Groceries','#2e7d32'],['pharmacy','Pharmacy','#c2185b'],['school','School','#f9a825'],['park','Park or playground','#558b2f'],['library','Library','#6a1b9a'],['health','Healthcare','#d84315'],['food','Café or restaurant','#795548'],['errand','Post office or bank','#1565c0']];
+const C15=[[0,'0–2 of 8','#b2182b'],[3,'3–4','#ef8a62'],[5,'5–6','#f7d488'],[7,'7','#91cf60'],[8,'All 8','#1a9850']];
+const ORG=['#feedde','#fdbe85','#fd8d3c','#e6550d','#a63603'];
+const THEMES={
+ walk15:{src:'parcels',prop:'w15',steps:C15,unit:'',note:'Daily-needs categories each home reaches within a 15-minute walk along streets and paths.'},
+ low15:{src:'parcels',prop:'l15',steps:C15,note:'Categories reached within 15 minutes by bike without riding along busy arterials. Red pockets are low-stress islands: streets whose only way out is an arterial.'},
+ bike15:{src:'parcels',prop:'b15',steps:C15,note:'Categories reached within 15 minutes by bike on any legal road, including arterials.'},
+ veh:{src:'acs',prop:'vph',steps:[[0,'Under 1.5',ORG[0]],[1.5,'1.5–1.8',ORG[1]],[1.8,'1.8–2.1',ORG[2]],[2.1,'2.1–2.4',ORG[3]],[2.4,'2.4 and up',ORG[4]]],note:'Average vehicles available per household, ACS 2020–2024, by block group.'},
+ veh2:{src:'acs',prop:'veh2p',steps:[[0,'Under 60%',ORG[0]],[60,'60–70%',ORG[1]],[70,'70–80%',ORG[2]],[80,'80–90%',ORG[3]],[90,'90% and up',ORG[4]]],note:'Share of households with two or more vehicles. Nassau County: 64.7%.'},
+ drove:{src:'acs',prop:'drove',steps:[[0,'Under 60%',ORG[0]],[60,'60–70%',ORG[1]],[70,'70–80%',ORG[2]],[80,'80–90%',ORG[3]],[90,'90% and up',ORG[4]]],note:'Share of workers who commute by car, truck or van (alone or carpooling).'},
+ tt:{src:'acs',prop:'tt_mean',steps:[[0,'Under 30 min','#eff3ff'],[30,'30–35','#bdd7e7'],[35,'35–40','#6baed6'],[40,'40–45','#3182bd'],[45,'45 min and up','#08519c']],note:'Average one-way commute, workers who do not work from home.'},
+ inc:{src:'acs',prop:'inc',steps:[[0,'Under $100,000','#edf8fb'],[100000,'$100,000–150,000','#b2e2e2'],[150000,'$150,000–200,000','#66c2a4'],[200000,'$200,000–250,000','#2ca25f'],[250000,'$250,000 and up','#006d2c']],nul:'No estimate',note:'Median household income, 2024 dollars. Block-group margins of error are wide; tap a block group to see it.'},
+ dens:{src:'blocks',prop:'d',steps:[[0,'Under 5,000','#efedf5'],[5000,'5,000–7,500','#dadaeb'],[7500,'7,500–10,000','#bcbddc'],[10000,'10,000–12,500','#9e9ac8'],[12500,'12,500–15,000','#756bb1'],[15000,'15,000 and up','#54278f']],note:'People per square mile of land, 2020 Census blocks.'},
+ nwi:{src:'epa',prop:'nwi',steps:[[0,'Least walkable (1–5.75)','#d7191c'],[5.76,'Below average (5.76–10.5)','#fdae61'],[10.51,'Above average (10.51–15.25)','#a6d96a'],[15.26,'Most walkable (15.26–20)','#1a9641']],note:'EPA National Walkability Index, scored nationally from intersection density, job and land-use mix and distance to transit.'},
+ cls:{src:'parcels',prop:'g',cls:true,note:'Nassau County property class groups.'},
+ idist:{src:'acs',sub:[['lt50','Under $50,000'],['50_100','$50,000–99,999'],['100_150','$100,000–149,999'],['150_200','$150,000–199,999'],['200p','$200,000 or more']],subDefault:'200p',prop:s=>'ib_'+s,
+   steps:[[0,'Under 10% of households','#edf8fb'],[10,'10–20%','#b2e2e2'],[20,'20–30%','#66c2a4'],[30,'30–40%','#2ca25f'],[40,'40% and up','#006d2c']],note:'Share of households in the chosen income band, ACS 2020–2024 table B19001, by block group. In 11710 as a whole: 9.6% under $50,000 and 38.2% at $200,000 or more.'},
+ cearn:{src:'tracts',sub:[['all','All workers'],['lt25','Earning under $25,000'],['25_50','Earning $25,000–49,999'],['50_75','Earning $50,000–74,999'],['75p','Earning $75,000 or more']],subDefault:'lt25',prop:s=>'car_'+s,
+   steps:[[0,'Under 60% by car',ORG[0]],[60,'60–70%',ORG[1]],[70,'70–80%',ORG[2]],[80,'80–90%',ORG[3]],[90,'90% and up',ORG[4]]],nul:'Too few workers to estimate',note:'Share of workers in the chosen earnings group who commute by car (alone or carpool), ACS 2020–2024 table B08119, by census tract. Tap a tract for every mode.'},
+ none:{src:null,note:''}
+};
+const FREQ=[[15,'Every 15 min or better','#1a9850'],[30,'Every 16–30 min','#f1b51c'],[60,'Every 31–60 min','#e6550d'],[9999,'Less often or none midday','#b2182b']];
+
+maplibregl.addProtocol('pkg',async(p,ac)=>{
+  let path=decodeURIComponent(p.url.slice(6));
+  if(path.startsWith('fonts/'))path=path.replace(/ /g,'');
+  const r=await fetch(path,{signal:ac.signal});
+  if(!r.ok){
+    if(path.startsWith('tiles/')||path.startsWith('fonts/'))return {data:new ArrayBuffer(0)};
+    throw new Error(r.status+' '+path);
+  }
+  return {data:p.type==='json'?await r.json():await r.arrayBuffer()};
+});
+
+const map=new maplibregl.Map({container:'map',style:'style.json',center:[-73.531,40.679],zoom:12.9,
+  minZoom:8,maxZoom:19,maxBounds:[[-74.3,40.35],[-72.95,41.05]],attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+map.addControl(new maplibregl.ScaleControl({unit:'imperial'}),'bottom-right');
+
+const panel=document.getElementById('panel'),tog=document.getElementById('tog');
+if(matchMedia('(min-width:601px)').matches)panel.classList.remove('min');
+tog.addEventListener('click',()=>{const m=panel.classList.toggle('min');tog.setAttribute('aria-expanded',String(!m));tog.textContent=m?'More':'Close'});
+
+async function loadJSON(url,onp){
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+  const rd=r.body.getReader();let n=0,parts=[];
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;onp(n)}
+  return JSON.parse(await new Blob(parts).text());
+}
+// Processed data lives in data/processed/ at the repository root (see README).
+const DATA='../data/processed/';
+const J=u=>fetch(u).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const load=document.getElementById('load');
+const AADT=[[0,'Under 2,000 vehicles/day','#f6d2b8'],[2000,'2,000–5,000','#f3a77a'],[5000,'5,000–10,000','#e8774b'],[10000,'10,000–20,000','#cf4b2b'],[20000,'20,000–40,000','#a3261b'],[40000,'40,000 and up','#5f0f14']];
+const P={tracts:J(DATA+'acs_tracts.geojson'),aadt:J(DATA+'aadt.geojson'),zcta:J(DATA+'zcta11710.geojson'),catch:J(DATA+'catchment.geojson'),blocks:J(DATA+'blocks11710.geojson'),routes:J(DATA+'transit_routes.geojson'),stops:J(DATA+'transit_stops.geojson'),
+  acs:J(DATA+'acs11710.geojson'),epa:J(DATA+'epa_walk.geojson'),crash:J(DATA+'crashes.geojson'),dest:J(DATA+'destinations.geojson'),park:J(DATA+'parking.geojson'),design:J(DATA+'design.geojson'),f15:J(DATA+'fifteen_summary.json')};
+const dataP=loadJSON(DATA+'parcels.geojson',n=>{load.textContent='Loading parcels… '+(n/1048576).toFixed(1)+' MB'});
+const safe=async(k)=>{try{return await P[k]}catch(e){return null}};
+
+let feats=[],ROUTECOL={},CATCH={},before;
+const vis=(ids,on)=>{for(const id of ids)if(map.getLayer(id))map.setLayoutProperty(id,'visibility',on?'visible':'none')};
+const stepExpr=(prop,steps,nul)=>{const e=['step',['to-number',['get',prop],0],steps[0][2]];steps.slice(1).forEach(s=>e.push(s[0],s[2]));return nul?['case',['==',['get',prop],null],'#d9d9d9',e]:e};
+
+map.on('load',async()=>{
+  let data;
+  try{data=await dataP}catch(e){load.textContent='Parcels failed to load';return}
+  feats=data.features;
+  before=map.getStyle().layers.find(l=>l.type==='symbol')?.id;
+  const [zc,bk,acs,epa,cg,rt,st,cr,de,pk,ds,f15,ad,tr]=await Promise.all(['zcta','blocks','acs','epa','catch','routes','stops','crash','dest','park','design','f15','aadt','tracts'].map(safe));
+
+  // theme sources
+  map.addSource('parcels',{type:'geojson',data,attribution:'Parcels: Nassau County GIS'});
+  if(bk)map.addSource('blocks',{type:'geojson',data:bk,attribution:'Population: US Census Bureau 2020'});
+  if(acs)map.addSource('acs',{type:'geojson',data:acs,attribution:'ACS 2020–2024 via Census Reporter'});
+  if(epa)map.addSource('epa',{type:'geojson',data:epa,attribution:'US EPA Smart Location Database'});
+  if(tr)map.addSource('tracts',{type:'geojson',data:tr});
+  for(const s of ['blocks','acs','epa','tracts'])if(map.getSource(s)){
+    map.addLayer({id:s+'-fill',type:'fill',source:s,layout:{visibility:'none'},paint:{'fill-color':'#ccc','fill-opacity':0.8}},before);
+    map.addLayer({id:s+'-line',type:'line',source:s,layout:{visibility:'none'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['zoom'],11,0.4,16,1.5],'line-opacity':0.9}},before);
+  }
+  map.addLayer({id:'parcel-fill',type:'fill',source:'parcels',paint:{'fill-color':'#ccc','fill-opacity':0.75}},before);
+  map.addLayer({id:'parcel-line',type:'line',source:'parcels',minzoom:14,paint:{'line-color':'#6b5a3a','line-width':['interpolate',['linear'],['zoom'],14,0.2,17,0.8,19,1.6],'line-opacity':0.5}},before);
+  if(pk){map.addSource('park',{type:'geojson',data:pk});
+    map.addLayer({id:'park-fill',type:'fill',source:'park',layout:{visibility:'none'},paint:{'fill-color':'#4b5563','fill-opacity':0.75}},before);
+    map.addLayer({id:'park-line',type:'line',source:'park',layout:{visibility:'none'},paint:{'line-color':'#111827','line-width':1}},before);}
+  if(zc){map.addSource('zcta',{type:'geojson',data:zc,attribution:'Boundary: US Census Bureau TIGERweb'});
+    map.addLayer({id:'zcta-mask',type:'fill',source:'zcta',filter:['==',['get','kind'],'mask'],paint:{'fill-color':'#ffffff','fill-opacity':0.45}},before);
+    map.addLayer({id:'zcta-halo',type:'line',source:'zcta',filter:['==',['get','kind'],'zcta'],paint:{'line-color':'#ffffff','line-width':6,'line-opacity':0.8}});
+    map.addLayer({id:'zcta-line',type:'line',source:'zcta',filter:['==',['get','kind'],'zcta'],paint:{'line-color':'#c2410c','line-width':2.5,'line-dasharray':[3,1.5]}});}
+  map.addLayer({id:'parcel-sel',type:'line',source:'parcels',filter:['==',['id'],-1],paint:{'line-color':'#c2410c','line-width':3}});
+
+  if(ad){map.addSource('aadt',{type:'geojson',data:ad,attribution:'Traffic: NYSDOT 2019 via NYS DEC'});
+    const c=['step',['get','aadt'],AADT[0][2]];AADT.slice(1).forEach(s=>c.push(s[0],s[2]));
+    map.addLayer({id:'aadt-case',type:'line',source:'aadt',layout:{visibility:'none','line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff','line-width':['interpolate',['linear'],['get','aadt'],0,3,10000,6,40000,11,180000,15]}},before);
+    map.addLayer({id:'aadt-line',type:'line',source:'aadt',layout:{visibility:'none','line-cap':'round','line-join':'round','line-sort-key':['get','aadt']},paint:{'line-color':c,'line-width':['interpolate',['linear'],['get','aadt'],0,1.5,10000,4,40000,8,180000,12]}},before);
+    map.addLayer({id:'aadt-label',type:'symbol',source:'aadt',minzoom:14,layout:{visibility:'none','symbol-placement':'line','symbol-spacing':400,'text-field':['concat',['number-format',['get','aadt'],{}],' /day'],'text-font':['Noto Sans Bold'],'text-size':11},paint:{'text-color':'#5f0f14','text-halo-color':'#ffffff','text-halo-width':2}},before);}
+  // walksheds
+  if(cg){const S=cg.stats;map.addSource('catch',{type:'geojson',data:cg});
+    const isA=['in',['get','kind'],['literal',['bus','rail']]];
+    map.addLayer({id:'catch-fill',type:'fill',source:'catch',filter:isA,paint:{'fill-color':['match',['get','kind'],'rail','#00985F','#1f6f8b'],'fill-opacity':0.12}},before);
+    map.addLayer({id:'catch-line',type:'line',source:'catch',filter:isA,paint:{'line-color':['match',['get','kind'],'rail','#00985F','#1f6f8b'],'line-width':2.2,'line-dasharray':[2,1.5]}},before);
+    map.addLayer({id:'catch-street',type:'line',source:'catch',filter:['in',['get','kind'],['literal',['bus-street','rail-street']]],minzoom:12,layout:{'visibility':'none','line-cap':'round','line-join':'round','line-sort-key':['match',['get','kind'],'rail-street',2,1]},
+      paint:{'line-color':['match',['get','kind'],'rail-street','#00985F','#1f6f8b'],'line-width':['interpolate',['linear'],['zoom'],12,1.2,15,2.5,18,5],'line-opacity':0.95}},before);
+    CATCH=S.routes;
+    const bar=(lab,n,c)=>{const pct=(100*n/S.total).toFixed(1);return `<span>${lab}</span><b>${fmt(n)} · ${pct}%</b><span class="t"><i style="width:${pct}%;background:${c}"></i></span>`};
+    document.getElementById('cs').innerHTML=`<div class="bar">${bar('Bus stop, ¼ mile walk',S.bus,'#1f6f8b')}${bar('LIRR station, ½ mile walk',S.rail,'#00985F')}${bar('Either',S.any,'#6a8f7d')}${bar('Neither',S.none,'#9aa0a6')}</div>
+      <p class="note">Measured along streets and paths. Straight-line circles would count ${fmt(S.straight.any)} (${(100*S.straight.any/S.total).toFixed(1)}%), so a quarter of the apparent coverage disappears once real walking routes are used.</p>`;}
+
+  // transit
+  let stopRows=[];
+  if(rt&&st){
+    map.addSource('troutes',{type:'geojson',data:rt,attribution:'Transit: MTA LIRR and NICE Bus GTFS'});
+    map.addSource('tstops',{type:'geojson',data:st});
+    const W=(a,b,c)=>['interpolate',['linear'],['zoom'],11,a,14,b,17,c];
+    const isG=['==',['get','kind'],'group'],isR=['==',['get','kind'],'route'];
+    map.addLayer({id:'route-case',type:'line',source:'troutes',filter:isG,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#ffffff',
+      'line-width':W(['case',['get','rail'],7,['+',['*',['get','n'],2],2]],['case',['get','rail'],9,['+',['*',['get','n'],3.5],3]],['case',['get','rail'],11,['+',['*',['get','n'],5],4]])}});
+    map.addLayer({id:'route-line',type:'line',source:'troutes',filter:isR,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],
+      'line-width':W(['case',['==',['get','type'],2],5,2],['case',['==',['get','type'],2],6,3.5],['case',['==',['get','type'],2],7,5]),
+      'line-offset':W(['*',['get','off'],2],['*',['get','off'],3.5],['*',['get','off'],5])}});
+    map.addLayer({id:'route-rail-tie',type:'line',source:'troutes',filter:['all',isR,['==',['get','type'],2]],paint:{'line-color':'#ffffff','line-width':2,'line-dasharray':[2,3]}});
+    map.addLayer({id:'route-label',type:'symbol',source:'troutes',filter:isG,minzoom:13,layout:{'symbol-placement':'line','symbol-spacing':280,
+      'text-field':['get','label'],'text-font':['Noto Sans Bold'],'text-size':12,'text-keep-upright':true,'text-offset':[0,1.2]},
+      paint:{'text-color':'#1c1f22','text-halo-color':'#ffffff','text-halo-width':2}});
+    const hw=['coalesce',['get','f_hw'],9999];
+    const fcol=['case',['<=',hw,15],FREQ[0][2],['<=',hw,30],FREQ[1][2],['<=',hw,60],FREQ[2][2],FREQ[3][2]];
+    map.addLayer({id:'stop-dot',type:'circle',source:'tstops',minzoom:11,paint:{
+      'circle-radius':['interpolate',['linear'],['zoom'],11,['case',['get','rail'],6,['+',2,['*',0.5,['sqrt',['coalesce',['get','f_wk'],0]]]]],16,['case',['get','rail'],11,['+',4,['*',0.9,['sqrt',['coalesce',['get','f_wk'],0]]]]]],
+      'circle-color':['case',['get','rail'],'#ffffff',fcol],'circle-opacity':['case',['boolean',['get','outside'],false],0.45,1],
+      'circle-stroke-color':['case',['get','rail'],'#00985F','#ffffff'],'circle-stroke-width':['case',['get','rail'],3.5,1.5]}});
+    map.addLayer({id:'stop-label',type:'symbol',source:'tstops',minzoom:15,layout:{'text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,
+      'text-offset':[0,1.3],'text-anchor':'top','text-optional':true},paint:{'text-color':'#1c1f22','text-halo-color':'#ffffff','text-halo-width':1.5}});
+    const seen=new Set(),rows=[];
+    for(const f of rt.features){if(f.properties.kind!=='route')continue;const p=f.properties,k=p.agency+p.id;if(seen.has(k))continue;seen.add(k);rows.push(p)}
+    rows.sort((a,b)=>a.type-b.type||(a.short||a.long).localeCompare(b.short||b.long,undefined,{numeric:true}));
+    ROUTECOL=Object.fromEntries(rows.map(p=>[p.short||p.long,p.color]));
+    const DAYS={'Babylon Branch':'7 days','n55':'7 days','n54':'Mon–Sat','n19':'Weekdays','n19X':'Weekdays','Mini Mile':'Weekdays'};
+    document.getElementById('tl').innerHTML=rows.map(p=>{const k=p.short||p.long;return `<span class="ln${p.type===2?' rail':''}" style="background-color:${esc(p.color)}"></span><span>${esc(p.short?p.short+' · '+p.long:p.long)}<br><small style="color:var(--mute)">${esc(DAYS[k]||'')} · ${CATCH[k]!=null?fmt(CATCH[k])+' residents within walking distance':''}</small></span><span></span>`}).join('');
+    stopRows=st.features.map(f=>f.properties).filter(p=>!p.outside&&!p.rail);
+    const freq=stopRows.filter(p=>p.f_hw&&p.f_hw<=15).length,wknd=stopRows.filter(p=>!p.f_sat&&!p.f_sun).length,best=Math.min(...stopRows.map(p=>p.f_hw||9999));
+    document.getElementById('fnote').textContent=`${stopRows.length} bus stops in 11710. None has a bus every 15 minutes or better at midday (best: every ${best} min). ${wknd} have no weekend service at all. Bellmore station: ${(st.features.find(f=>f.properties.rail&&f.properties.name==='Bellmore')||{properties:{}}).properties.f_wk||'?'} weekday LIRR departures.`;
+  }
+  // points
+  if(de){map.addSource('dest',{type:'geojson',data:de,attribution:'Destinations: OpenStreetMap'});
+    const m=['match',['get','cat']];CATS.forEach(c=>m.push(c[0],c[2]));m.push('#666');
+    map.addLayer({id:'dest-dot',type:'circle',source:'dest',layout:{visibility:'none'},paint:{'circle-radius':['interpolate',['linear'],['zoom'],12,3,16,6],'circle-color':m,'circle-stroke-color':'#fff','circle-stroke-width':1.2}});}
+  if(ds){map.addSource('design',{type:'geojson',data:ds});
+    map.addLayer({id:'cross-dot',type:'circle',source:'design',filter:['!=',['get','kind'],'deadend'],layout:{visibility:'none'},paint:{'circle-radius':9,'circle-color':'#ffffff','circle-stroke-color':'#111827','circle-stroke-width':3}});}
+  if(cr){map.addSource('crash',{type:'geojson',data:cr,attribution:'Fatal crashes: Nassau County DOH'});
+    map.addLayer({id:'crash-dot',type:'circle',source:'crash',paint:{'circle-radius':['case',['in',['get','kind'],['literal',['Pedestrian','Cyclist']]],8,6],
+      'circle-color':['match',['get','kind'],'Pedestrian','#000000','Cyclist','#000000','#ffffff'],'circle-stroke-color':['match',['get','kind'],'Pedestrian','#ff1744','Cyclist','#ff1744','#000000'],'circle-stroke-width':3,
+      'circle-opacity':['case',['get','inside'],1,0.5],'circle-stroke-opacity':['case',['get','inside'],1,0.5]}});}
+
+  // overlay legend
+  document.getElementById('olg').innerHTML=FREQ.map(f=>`<span class="dot" style="background:${f[2]}"></span><span>${f[1]}</span><span class="n">bus stops</span>`).join('')+
+    `<span class="dot" style="background:#000;box-shadow:0 0 0 2px #ff1744"></span><span>Fatal crash, pedestrian or cyclist</span><span></span>`+
+    `<span class="dot" style="background:#fff;box-shadow:0 0 0 2px #000"></span><span>Fatal crash, vehicle occupant</span><span></span>`+
+    CATS.map(c=>`<span class="dot" style="background:${c[2]}"></span><span>${esc(c[1])}</span><span class="n">destination</span>`).join('')+
+    AADT.map(a=>`<span class="ln" style="background:${a[2]};height:5px"></span><span>${esc(a[1])}</span><span class="n">traffic</span>`).join('');
+
+  // key findings + tables
+  const A=acs?.summary||{},z=A['11710']||{},n=A['Nassau County']||{},s=A['New York State']||{};
+  const D=ds?.summary||{};const S=cg?.stats||{};
+  const crIn=(cr?.features||[]).filter(f=>f.properties.inside),vul=crIn.filter(f=>['Pedestrian','Cyclist'].includes(f.properties.kind)).length;
+  const k=[];
+  if(z.veh2p!=null)k.push(`<div><b>${z.veh2p}%</b><span>of households have 2+ vehicles (Nassau ${n.veh2p}%)</span></div>`);
+  if(z.drove!=null)k.push(`<div><b>${z.drove}%</b><span>commute by car; ${z.walkbike}% walk or bike</span></div>`);
+  if(f15)k.push(`<div><b>${f15.walk.all8_pct.toFixed(1)}%</b><span>can walk to all 8 daily needs in 15 min</span></div>`);
+  if(f15)k.push(`<div><b>${f15.walk.by_cat.grocery.toFixed(1)}%</b><span>live within a 15-min walk of groceries</span></div>`);
+  if(S.any_pct!=null)k.push(`<div><b>${Number(S.any_pct).toFixed(1)}%</b><span>live within walking distance of transit</span></div>`);
+  if(stopRows.length)k.push(`<div><b>0 of ${stopRows.length}</b><span>bus stops have a bus every 15 min</span></div>`);
+  if(f15)k.push(`<div><b>${f15.bike.all8_pct.toFixed(1)}% vs ${f15.low.all8_pct.toFixed(1)}%</b><span>reach all 8 by bike: any road vs low-stress streets</span></div>`);
+  if(tr?.summary){const Z=tr.summary['11710'];k.push(`<div class="wide"><b>${Math.round(Math.min(Z.car_lt25,Z.car_25_50,Z.car_50_75))}–${Math.round(Math.max(Z.car_lt25,Z.car_25_50,Z.car_50_75))}% vs ${Math.round(Z.car_75p)}%</b><span>of workers earning under $75,000 commute by car, against those earning $75,000 or more, who are likelier to take the LIRR: driving falls hardest on lower earners</span></div>`)}
+  if(crIn.length)k.push(`<div><b>${crIn.length}</b><span>fatal crashes in 11710, 2018–2023; ${vul} killed walking or cycling</span></div>`);
+  if(ad){const mx=n=>Math.max(0,...ad.features.filter(f=>f.properties.name.startsWith(n)).map(f=>f.properties.aadt));
+    k.push(`<div class="wide"><b>${fmt(Math.round(mx('Sunrise Hwy')/1000)*1000)} vehicles a day</b><span>on Sunrise Hwy beside the station, with about ${fmt(Math.round(mx('Merrick Rd')/1000)*1000)} on Merrick Rd and ${fmt(Math.round(mx('Newbridge Rd')/1000)*1000)} on Newbridge Rd (NYSDOT, 2019): the arterials the bus routes and low-stress islands depend on</span></div>`)}
+  if(D.station_parking_ac)k.push(`<div class="wide"><b>${D.station_parking_ac} acres</b><span>of surface parking within ½ mile of Bellmore station, against ${D.station_comm_bldg_ac} acres of commercial building footprint</span></div>`);
+  if(epa)k.push(`<div class="wide"><b>${epa.summary.nwi_11710} / 20</b><span>EPA walkability score, about the Nassau average (${epa.summary.nwi_nassau}). The national index rewards Bellmore's dense street grid and LIRR station, but not the distances to daily needs or the bus frequency above.</span></div>`);
+  document.getElementById('kf').innerHTML=k.join('');
+  if(acs?.income_dist){const Z=acs.income_dist['11710'],N=acs.income_dist['Nassau County'],S2=acs.income_dist['New York State'];
+    document.getElementById('idist').innerHTML='<div class="ib">'+acs.income_bands.map(([k,l])=>`<span>${esc(l)}</span><span class="tr" title="Nassau ${N['ib_'+k]}%"><i style="width:${Z['ib_'+k]*2}%"></i><s style="left:${N['ib_'+k]*2}%"></s></span><b>${Z['ib_'+k]}%</b>`).join('')+'</div><p class="note">Green bar: 11710. Black tick: Nassau County. Statewide, '+S2.ib_lt50+'% of households earn under $50,000 and '+S2.ib_200p+'% earn $200,000 or more.</p>'}
+  if(tr?.summary){const Z=tr.summary['11710'],N=tr.summary['Nassau County'];
+    const MC={alone:'#a63603',carpool:'#fd8d3c',transit:'#1f6f8b',walk:'#1a9850',other:'#8a5cc2',wfh:'#bdbdbd'};
+    const rows=[['all','All workers',Z.workers]].concat(tr.groups.map(([g,l])=>[g,l,Z['w_'+g]]));
+    document.getElementById('cearn').innerHTML=rows.map(([g,l,n])=>`<div style="display:flex;justify-content:space-between;font-size:13px"><span>${esc(l)} <span style="color:var(--mute)">(${fmt(n)})</span></span><b>${Number(Z['car_'+g]).toFixed(1)}% by car</b></div><div class="stk" title="Nassau: ${N['car_'+g]}% by car">${tr.modes.map(([m,ml])=>`<i title="${esc(ml)} ${Z[m+'_'+g]}%" style="width:${Z[m+'_'+g]||0}%;background:${MC[m]}"></i>`).join('')}</div>`).join('')+
+      '<div style="display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px">'+tr.modes.map(([m,ml])=>`<span style="display:inline-flex;gap:6px;align-items:center"><span class="sw" style="background:${MC[m]}"></span>${esc(ml)}</span>`).join('')+'</div>'+
+      `<p class="note">Lower earners drive more: ${Z.car_lt25}% of 11710 workers earning under $25,000 and ${Z.car_25_50}% earning $25,000–49,999 commute by car, compared with ${Number(Z.car_75p).toFixed(1)}% of those earning $75,000 or more, who are the ones riding the LIRR (${Z.transit_75p}% by transit). Across Nassau County, ${N.car_lt25}% of workers earning under $25,000 commute by car.</p>`;}
+  if(f15){document.getElementById('t15').innerHTML='<tr><th>Within 15 min</th><th>Walk</th><th>Bike, low-stress</th><th>Bike, any</th></tr>'+
+    CATS.map(c=>`<tr><td>${esc(c[1])}</td><td>${f15.walk.by_cat[c[0]]}%</td><td>${f15.low.by_cat[c[0]]}%</td><td>${f15.bike.by_cat[c[0]]}%</td></tr>`).join('')+
+    `<tr><td><b>All 8</b></td><td><b>${f15.walk.all8_pct.toFixed(1)}%</b></td><td><b>${f15.low.all8_pct.toFixed(1)}%</b></td><td><b>${f15.bike.all8_pct.toFixed(1)}%</b></td></tr>`;}
+  if(z.inc!=null){const R=[['Median household income',x=>money(x.inc)],['Households with no vehicle',x=>x.zeroveh+'%'],['Vehicles per household',x=>x.vph],['Households with 2+ vehicles',x=>x.veh2p+'%'],['Commute by car',x=>x.drove+'%'],['Drive alone',x=>x.alone+'%'],['Public transit',x=>x.transit+'%'],['of which LIRR or other rail',x=>x.rail+'%'],['Walk or bike',x=>x.walkbike+'%'],['Work from home',x=>x.wfh+'%'],['Average commute (min)',x=>x.tt_mean],['Commute 45 min or more',x=>x.tt45+'%']];
+    document.getElementById('tacs').innerHTML='<tr><th></th><th>11710</th><th>Nassau</th><th>NY State</th></tr>'+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1](z)}</td><td>${r[1](n)}</td><td>${r[1](s)}</td></tr>`).join('');}
+  if(D.intersections){document.getElementById('tdes').innerHTML=[
+    ['Street intersections',`${fmt(D.intersections)} (${D.int_per_sqmi} per sq mi)`],['Dead ends and culs-de-sac',fmt(D.dead_ends)],
+    ['Ways across the LIRR / Sunrise Hwy corridor',`${D.rail_crossings} in ${D.rail_mi} mi, about one every ${fmt(Math.round(D.rail_spacing_ft/100)*100)} ft`],
+    ['Surface parking in 11710',`${D.parking_ac} acres`],['Commercial land',`${D.commercial_land_ac} acres`],['Commercial building footprint',`${D.commercial_bldg_ac} acres`],
+    ['Parking within ½ mi of the station',`${D.station_parking_ac} acres`],
+    ...(ad?[['Busiest roads, vehicles per day (2019)',['Sunrise Hwy','Merrick Rd','Newbridge Rd','Bellmore Ave'].map(n=>n+' '+fmt(Math.max(0,...ad.features.filter(f=>f.properties.name.startsWith(n)).map(f=>f.properties.aadt)))).join('<br>')]]:[])].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')+
+    `<tr><td colspan="2" style="white-space:normal;color:var(--mute)">About ${D.int_per_sqmi} intersections per square mile is a well-connected grid: Bellmore\'s car dependency comes from where things are, how often buses run and the arterial barriers, more than from street layout. Sidewalk data in OpenStreetMap covers too few streets here to measure.</td></tr>`;}
+
+  setTheme(document.getElementById('theme').value);
+  bindOverlays();
+  document.getElementById('o-cstreet').dispatchEvent(new Event('change'));
+  load.remove();
+  if(matchMedia('(max-width:600px)').matches)document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show');
+});
+
+const subEl=document.getElementById('sub');
+function setTheme(id,keepSub){
+  const T0=THEMES[id];const lg=document.getElementById('tlg');
+  if(T0.sub){if(!keepSub){subEl.innerHTML=T0.sub.map(([k,l])=>`<option value="${k}">${esc(l)}</option>`).join('');subEl.value=T0.subDefault||T0.sub[0][0]}subEl.hidden=false}else subEl.hidden=true;
+  const T=Object.assign({},T0,{prop:typeof T0.prop==='function'?T0.prop(subEl.value):T0.prop});
+  for(const s of ['blocks','acs','epa','tracts'])vis([s+'-fill',s+'-line'],T.src===s);
+  if(T.src&&T.src!=='parcels'&&map.getLayer(T.src+'-fill')){
+    map.setPaintProperty(T.src+'-fill','fill-color',stepExpr(T.prop,T.steps,T.nul));
+    map.setPaintProperty(T.src+'-fill','fill-opacity',T.src==='blocks'?['case',['==',['get','pop'],0],0.25,0.82]:0.78);
+  }
+  if(T.src==='parcels'){
+    if(T.cls){const m=['match',['get','g']];GROUPS.forEach(g=>m.push(g[0],g[2]));m.push('#999');map.setPaintProperty('parcel-fill','fill-color',m);map.setPaintProperty('parcel-fill','fill-opacity',0.6)}
+    else{map.setPaintProperty('parcel-fill','fill-color',['case',['has',T.prop],stepExpr(T.prop,T.steps),'#ffffff']);map.setPaintProperty('parcel-fill','fill-opacity',['case',['has',T.prop],0.85,0.15])}
+  }else{map.setPaintProperty('parcel-fill','fill-color','#ffffff');map.setPaintProperty('parcel-fill','fill-opacity',0.01)}
+  if(T.cls){const cnt={};feats.forEach(f=>cnt[f.properties.g]=(cnt[f.properties.g]||0)+1);lg.innerHTML=GROUPS.filter(g=>cnt[g[0]]).map(g=>`<span class="sw" style="background:${g[2]}"></span><span>${esc(g[1])}</span><span class="n">${fmt(cnt[g[0]])}</span>`).join('')}
+  else if(T.steps){
+    let counts=null;
+    if(T.src==='parcels'){counts=T.steps.map(()=>0);for(const f of feats){const v=f.properties[T.prop];if(v==null)continue;let i=0;T.steps.forEach((s,j)=>{if(v>=s[0])i=j});counts[i]+=f.properties.pp||0}}
+    lg.innerHTML=T.steps.map((s,i)=>`<span class="sw" style="background:${s[2]}"></span><span>${esc(s[1])}</span><span class="n">${counts?fmt(Math.round(counts[i]))+' residents':''}</span>`).join('')+(T.nul?`<span class="sw" style="background:#d9d9d9"></span><span>${esc(T.nul)}</span><span></span>`:'');
+  }else lg.innerHTML='';
+  document.getElementById('tnote').textContent=T.note||'';
+}
+document.getElementById('theme').addEventListener('change',e=>setTheme(e.target.value));
+subEl.addEventListener('change',()=>setTheme(document.getElementById('theme').value,true));
+
+function bindOverlays(){
+  const O={'o-catch':['catch-fill','catch-line'],'o-cstreet':['catch-street'],'o-routes':['route-case','route-line','route-rail-tie','route-label'],'o-stops':['stop-dot','stop-label'],
+    'o-dest':['dest-dot'],'o-crash':['crash-dot'],'o-park':['park-fill','park-line'],'o-aadt':['aadt-case','aadt-line','aadt-label'],'o-cross':['cross-dot'],'o-zcta':['zcta-mask','zcta-halo','zcta-line']};
+  for(const [id,ls] of Object.entries(O)){const el=document.getElementById(id);el.addEventListener('change',()=>vis(ls,el.checked));vis(ls,el.checked)}
+  document.getElementById('o-base').addEventListener('change',e=>{for(const l of map.getStyle().layers)if(l.type==='symbol'&&l.source==='openmaptiles')map.setLayoutProperty(l.id,'visibility',e.target.checked?'visible':'none')});
+}
+
+const pop=(ll,html)=>new maplibregl.Popup({maxWidth:'300px'}).setLngLat(ll).setHTML(html).addTo(map);
+function showParcel(f,ll){
+  const p=f.properties,code=+p.c,grp=GROUPS.find(g=>g[0]===p.g);
+  map.setFilter('parcel-sel',['==',['id'],f.id]);
+  let t='';
+  const arr=v=>typeof v==='string'?JSON.parse(v):v;
+  if(p.wt){const wt=arr(p.wt),lt=arr(p.lt),bt=arr(p.bt);
+    t=`<table><tr><th>Nearest, minutes</th><th>Walk</th><th>Bike*</th></tr>${CATS.map((c,i)=>`<tr><td>${esc(c[1])}</td><td>${mins(wt[i])}</td><td>${mins(lt[i])}</td></tr>`).join('')}</table><div style="font-size:12px;color:#5d646b;margin-top:4px">*low-stress streets. ${p.w15} of 8 within a 15-min walk, ${p.l15} by low-stress bike, ${p.b15} by any road.${p.pp?` About ${Number(p.pp).toFixed(1)} residents (2020).`:''}</div>`}
+  pop(ll,`<b>${esc(title(p.a||'No address'))}</b><dl><dt>Class</dt><dd>${esc(p.c)} · ${esc(NAMES[code]||grp?.[1]||'')}</dd><dt>Sec-Blk-Lot</dt><dd>${esc(p.sbl)}</dd><dt>Area</dt><dd>${p.ac!=null?esc(Number(p.ac).toFixed(3))+' acres':'n/a'}</dd></dl>${t}`);
+}
+map.on('click',e=>{
+  const box=r=>[[e.point.x-r,e.point.y-r],[e.point.x+r,e.point.y+r]];
+  const has=id=>map.getLayer(id)&&map.getLayoutProperty(id,'visibility')!=='none';
+  const q=(id,r=8)=>has(id)?map.queryRenderedFeatures(r?box(r):e.point,{layers:[id]}):[];
+  let f;
+  if((f=q('stop-dot',10)).length){const p=f[0].properties,rs=JSON.parse(p.routes);const t=m=>m==null?'':`${Math.floor(m/60)%24}:${String(m%60).padStart(2,'0')}`;
+    pop(f[0].geometry.coordinates,`<b>${esc(p.name)}</b><dl><dt>Agency</dt><dd>${esc(p.agency)}</dd>
+      ${p.f_wk!=null?`<dt>Weekday</dt><dd>${p.f_wk} departures, ${esc(t(p.f_first))}–${esc(t(p.f_last))}</dd><dt>Midday</dt><dd>${p.f_hw?'about every '+p.f_hw+' min':'no service'}</dd><dt>Sat / Sun</dt><dd>${p.f_sat||0} / ${p.f_sun||0} departures</dd>`:''}
+      ${p.cpop!=null?`<dt>${p.rail?'½':'¼'} mi walk</dt><dd>${fmt(p.cpop)} residents of 11710</dd>`:''}${p.outside?'<dt>Location</dt><dd>Just outside 11710</dd>':''}</dl>
+      <div class="chips">${rs.map(r=>`<span class="chip" style="background:${esc(ROUTECOL[r]||'#555')}">${esc(r)}</span>`).join('')}</div>`);return}
+  if((f=q('crash-dot',10)).length){const p=f[0].properties;pop(e.lngLat,`<b>Fatal crash, ${esc(p.month)} ${esc(p.year)}</b><dl><dt>Person killed</dt><dd>${esc(p.kind)}</dd>${p.manner?`<dt>Collision</dt><dd>${esc(p.manner)}</dd>`:''}<dt>Light</dt><dd>${esc(p.light)}</dd><dt>Time of day</dt><dd>${esc(p.tod)}</dd>${p.inside?'':'<dt>Location</dt><dd>Just outside 11710</dd>'}</dl>`);return}
+  if((f=q('dest-dot',8)).length){const p=f[0].properties,c=CATS.find(c=>c[0]===p.cat);pop(e.lngLat,`<b>${esc(p.name||c?.[1])}</b><dl><dt>Category</dt><dd>${esc(c?.[1])}</dd></dl>`);return}
+  if((f=q('cross-dot',12)).length){pop(e.lngLat,`<b>Rail corridor crossing</b>${esc(f[0].properties.names)}`);return}
+  if((f=q('aadt-line',6)).length){const p=f.sort((a,b)=>b.properties.aadt-a.properties.aadt)[0].properties;
+    pop(e.lngLat,`<b>${esc(p.name)}</b><dl><dt>Traffic</dt><dd>${fmt(p.aadt)} vehicles/day</dd><dt>Last counted</dt><dd>${esc(p.yr)}${p.est?' (2019 estimate)':''}</dd>${p.fc?`<dt>Road class</dt><dd>${esc(p.fc)}</dd>`:''}${p.lim?`<dt>Speed limit</dt><dd>${esc(p.lim)} mph</dd>`:''}${p.p85?`<dt>85th pct speed</dt><dd>${esc(p.p85)} mph</dd>`:''}${p.trk?`<dt>Trucks</dt><dd>${Number(p.trk).toFixed(1)}%</dd>`:''}</dl>`);return}
+  if((f=q('route-line',6)).length){const names=[...new Set(f.map(x=>x.properties.short?x.properties.short+' · '+x.properties.long:x.properties.long))];pop(e.lngLat,`<b>${esc(f[0].properties.agency)}</b>${names.map(esc).join('<br>')}`);return}
+  if((f=q('park-fill',0)).length){const p=f[0].properties;pop(e.lngLat,`<b>${esc(p.name||'Surface parking')}</b><dl><dt>Area</dt><dd>${p.ac} acres</dd>${p.access?`<dt>Access</dt><dd>${esc(p.access)}</dd>`:''}</dl>`);return}
+  const th=THEMES[document.getElementById('theme').value];
+  if(th.src==='acs'&&(f=q('acs-fill',0)).length){const p=f[0].properties;
+    pop(e.lngLat,`<b>Block group ${esc(String(p.geoid).slice(5,9)+'.'+String(p.geoid).slice(9,11)+'-'+String(p.geoid).slice(11))}</b><dl>
+     <dt>Median income</dt><dd>${money(p.inc)}${p.inc&&p.inc_moe?' ± $'+fmt(p.inc_moe):''}</dd><dt>Households</dt><dd>${fmt(p.hh)}</dd><dt>Vehicles / household</dt><dd>${p.vph??'n/a'}</dd>
+     <dt>No vehicle</dt><dd>${p.zeroveh??'n/a'}%</dd><dt>2+ vehicles</dt><dd>${p.veh2p??'n/a'}%</dd><dt>Commute by car</dt><dd>${p.drove??'n/a'}%</dd><dt>Transit</dt><dd>${p.transit??'n/a'}%</dd>
+     <dt>Walk or bike</dt><dd>${p.walkbike??'n/a'}%</dd><dt>Work from home</dt><dd>${p.wfh??'n/a'}%</dd><dt>Avg commute</dt><dd>${p.tt_mean??'n/a'} min</dd></dl>
+     ${p.hh_total?`<table><tr><th>Household income</th><th>Share</th></tr>${[['ib_lt50','Under $50k'],['ib_50_100','$50–100k'],['ib_100_150','$100–150k'],['ib_150_200','$150–200k'],['ib_200p','$200k+']].map(([k,l])=>`<tr><td>${l}</td><td>${p[k]}%</td></tr>`).join('')}</table>`:''}
+     ${p.w<0.98?`<div style="font-size:12px;color:#5d646b;margin-top:4px">Only part of this block group lies in 11710 (${fmt(p.pin)} of its 2020 residents); figures are for the whole block group.</div>`:''}`);return}
+  if(th.src==='tracts'&&(f=q('tracts-fill',0)).length){const p=f[0].properties;const G=[['all','All'],['lt25','<$25k'],['25_50','$25–50k'],['50_75','$50–75k'],['75p','$75k+']];
+    const M=[['car','Car'],['transit','Transit'],['wb','Walk/bike'],['wfh','Home']];const v=x=>x==null||isNaN(x)?'–':Math.round(x)+'%';
+    for(const [g] of G){const a=p['walk_'+g],b=p['other_'+g];p['wb_'+g]=a==null&&b==null?null:(a||0)+(b||0)}
+    pop(e.lngLat,`<b>Census tract ${esc(p.name)}</b><table><tr><th>Earnings</th>${M.map(m=>`<th>${m[1]}</th>`).join('')}</tr>${G.map(([g,l])=>`<tr><td>${l}</td>${M.map(([m])=>`<td>${v(p[m+'_'+g])}</td>`).join('')}</tr>`).join('')}</table>
+      <div style="font-size:12px;color:#5d646b;margin-top:4px">${fmt(p.workers)} workers. ${p.w<0.98?`Only part of this tract lies in 11710 (${fmt(p.pin)} of its 2020 residents); figures are for the whole tract.`:''}</div>`);return}
+  if(th.src==='epa'&&(f=q('epa-fill',0)).length){const p=f[0].properties;pop(e.lngLat,`<b>EPA walkability ${p.nwi} / 20</b><dl><dt>Intersections</dt><dd>${p.int} per sq mi</dd><dt>Land-use mix</dt><dd>${p.mix} (0–1)</dd><dt>Vehicle miles</dt><dd>${p.vmt??'n/a'} per worker per day</dd></dl>`);return}
+  if(th.src==='blocks'&&(f=q('blocks-fill',0)).length){const p=f[0].properties,g=String(p.geoid);
+    pop(e.lngLat,`<b>Census block ${esc(g.slice(11))}</b><dl><dt>Tract</dt><dd>${esc(g.slice(5,9)+'.'+g.slice(9,11))}</dd><dt>Population</dt><dd>${fmt(p.pop)}</dd><dt>Housing units</dt><dd>${fmt(p.hu)}</dd><dt>Density</dt><dd>${p.d!=null?fmt(p.d)+' / sq mi':'n/a'}</dd></dl>`);return}
+  if((f=q('parcel-fill',0)).length)showParcel(f[0],e.lngLat);
+});
+for(const id of ['tracts-fill','aadt-line','stop-dot','route-line','crash-dot','dest-dot','cross-dot','parcel-fill','acs-fill','epa-fill','blocks-fill','park-fill']){map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');map.on('mouseleave',id,()=>map.getCanvas().style.cursor='')}
+
+function bbox(g){let a=[180,90,-180,-90];const w=c=>typeof c[0]==='number'?(a=[Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[2],c[0]),Math.max(a[3],c[1])]):c.forEach(w);w(g.coordinates);return a}
+const qi=document.getElementById('q'),res=document.getElementById('res');
+let hits=[];
+qi.addEventListener('input',()=>{
+  const s=qi.value.trim().toUpperCase();
+  hits=s.length<3?[]:feats.filter(f=>f.properties.a.includes(s)).slice(0,25);
+  res.innerHTML=hits.map((f,i)=>`<li><button data-i="${i}">${esc(title(f.properties.a))}</button></li>`).join('')||(s.length>=3?'<li><small>No match</small></li>':'');
+});
+res.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const f=hits[+b.dataset.i],bb=bbox(f.geometry);
+  map.fitBounds([[bb[0],bb[1]],[bb[2],bb[3]]],{padding:80,maxZoom:18});
+  map.once('moveend',()=>showParcel(f,[(bb[0]+bb[2])/2,(bb[1]+bb[3])/2]));
+  if(matchMedia('(max-width:600px)').matches){panel.classList.add('min');tog.textContent='More';tog.setAttribute('aria-expanded','false')}
+});
+}
+</script>
+</body>
+</html>
