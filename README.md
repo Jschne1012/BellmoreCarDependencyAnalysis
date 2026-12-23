@@ -36,6 +36,7 @@ bellmore-11710-car-dependency/
 ├── README.md
 ├── LICENSE                     MIT, for the code (data keep their own terms; see below)
 ├── requirements.txt
+├── docs/                       transformation log (every step, with parameters) and the any-ZIP spec for map-story sections 1–5
 ├── data/
 │   ├── README.md               what each folder holds and where every input comes from
 │   ├── raw/                    downloaded inputs (not committed; rebuild with scripts/fetch)
