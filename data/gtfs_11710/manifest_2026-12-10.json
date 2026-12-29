@@ -1,0 +1,226 @@
+{
+ "snapshot": "2026-12-10",
+ "study_area": "Census 2020 ZCTA 11710 (data/processed/zcta11710.geojson)",
+ "rule": "routes with any trip shape crossing the ZCTA; all trips of those routes kept",
+ "feeds": {
+  "lirr": {
+   "source": "data/raw/gtfs/lirr",
+   "feed_version": "GO203_26",
+   "service_dates": [
+    "20261208",
+    "20270228"
+   ],
+   "file": "data/gtfs_11710/lirr_11710_2026-12-10.zip",
+   "routes": [
+    {
+     "route_id": "1",
+     "short_name": null,
+     "long_name": "Babylon Branch"
+    },
+    {
+     "route_id": "5",
+     "short_name": null,
+     "long_name": "Montauk Branch"
+    }
+   ],
+   "trips": 361,
+   "stops": 47,
+   "shapes": 46,
+   "stops_inside_11710": [
+    {
+     "stop_id": "16",
+     "name": "Bellmore"
+    }
+   ]
+  },
+  "nice": {
+   "source": "data/raw/gtfs/nice",
+   "feed_version": null,
+   "service_dates": [
+    "20261116",
+    "20270109"
+   ],
+   "file": "data/gtfs_11710/nice_11710_2026-12-10.zip",
+   "routes": [
+    {
+     "route_id": "Mini Mile",
+     "short_name": "Mini Mile",
+     "long_name": "E Meadow / Merrick / Bellmore"
+    },
+    {
+     "route_id": "n19",
+     "short_name": "n19",
+     "long_name": "Merrick Rd"
+    },
+    {
+     "route_id": "n19X",
+     "short_name": "n19X",
+     "long_name": "Sunrise Hw Express"
+    },
+    {
+     "route_id": "n54",
+     "short_name": "n54",
+     "long_name": "Jerusalem Av / Washington Av"
+    },
+    {
+     "route_id": "n55",
+     "short_name": "n55",
+     "long_name": "Jerusalem Av / Broadway"
+    }
+   ],
+   "trips": 356,
+   "stops": 218,
+   "shapes": 14,
+   "stops_inside_11710": [
+    {
+     "stop_id": "1305",
+     "name": "Merrick Rd + Farmers Ave"
+    },
+    {
+     "stop_id": "1306",
+     "name": "Merrick Rd + Newbridge Rd"
+    },
+    {
+     "stop_id": "1308",
+     "name": "Merrick Rd + Bedford Pl"
+    },
+    {
+     "stop_id": "1416",
+     "name": "Bellmore Av / Merrick"
+    },
+    {
+     "stop_id": "1417",
+     "name": "Merrick Rd + Bedford Ave"
+    },
+    {
+     "stop_id": "1418",
+     "name": "Merrick Rd + Argyle Pl"
+    },
+    {
+     "stop_id": "257",
+     "name": "Merrick Rd + Centre Ave."
+    },
+    {
+     "stop_id": "3001",
+     "name": "George Rd / Jerusalem"
+    },
+    {
+     "stop_id": "3002",
+     "name": "George Rd / Jerusalem"
+    },
+    {
+     "stop_id": "3122",
+     "name": "Jerusalem Ave + Bellmore Ave"
+    },
+    {
+     "stop_id": "3123",
+     "name": "Jerusalem Ave + Hamilton Rd"
+    },
+    {
+     "stop_id": "3124",
+     "name": "Jerusalem Ave + Newbridge Rd"
+    },
+    {
+     "stop_id": "3125",
+     "name": "Jerusalem Ave + Little Neck Ave"
+    },
+    {
+     "stop_id": "3126",
+     "name": "Jerusalem Ave Opp Eileen Ct"
+    },
+    {
+     "stop_id": "3128",
+     "name": "Jerusalem Ave Opp Harrison St"
+    },
+    {
+     "stop_id": "3129",
+     "name": "Jerusalem Ave + Roger Rd"
+    },
+    {
+     "stop_id": "4226",
+     "name": "Jerusalem Ave + Harrison St"
+    },
+    {
+     "stop_id": "4228",
+     "name": "Jerusalem Ave + Eileen Ct"
+    },
+    {
+     "stop_id": "4229",
+     "name": "Jerusalem Ave + Little Neck Ave"
+    },
+    {
+     "stop_id": "4230",
+     "name": "Jerusalem Ave + Newbridge Rd"
+    },
+    {
+     "stop_id": "4231",
+     "name": "Jerusalem Ave Opp Hamilton Rd"
+    },
+    {
+     "stop_id": "4232",
+     "name": "Jerusalem Ave + Bellmore Ave"
+    },
+    {
+     "stop_id": "4466",
+     "name": "Jerusalem Ave Opp Roger Rd"
+    },
+    {
+     "stop_id": "4525",
+     "name": "Merrick Rd + Newbridge Rd"
+    },
+    {
+     "stop_id": "4526",
+     "name": "Merrick Rd + Riverside Dr"
+    },
+    {
+     "stop_id": "4549",
+     "name": "Bellmore Av / Merrick"
+    },
+    {
+     "stop_id": "4553",
+     "name": "Merrick Rd + Farmers Ave"
+    },
+    {
+     "stop_id": "4995",
+     "name": "Merrick Rd & Centre Ave"
+    },
+    {
+     "stop_id": "6210",
+     "name": "Bedford Av / Sunrise"
+    },
+    {
+     "stop_id": "6211",
+     "name": "Bedford Av / Sunrise"
+    },
+    {
+     "stop_id": "7403",
+     "name": "NCPD / Newbridge Rd"
+    },
+    {
+     "stop_id": "7404",
+     "name": "Fish Av / Beltagh Av"
+    },
+    {
+     "stop_id": "7405",
+     "name": "Bellmore LIRR Station"
+    },
+    {
+     "stop_id": "7408",
+     "name": "NCPD / Newbridge Rd"
+    },
+    {
+     "stop_id": "7409",
+     "name": "Beltagh Av / Newbridge Rd"
+    },
+    {
+     "stop_id": "826",
+     "name": "Merrick Rd + Park Pl"
+    },
+    {
+     "stop_id": "846",
+     "name": "Merrick Rd + Brookside Ave"
+    }
+   ]
+  }
+ }
+}

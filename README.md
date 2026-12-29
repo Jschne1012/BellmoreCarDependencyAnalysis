@@ -41,6 +41,7 @@ bellmore-11710-car-dependency/
 │   ├── raw/                    downloaded inputs (not committed; rebuild with scripts/fetch)
 │   ├── manual/                 hand-made inputs (one walkshed edit)
 │   ├── interim/                intermediate files (not committed)
+│   ├── gtfs_11710/             dated LIRR and NICE GTFS snapshots cut to the routes through 11710
 │   └── processed/              analysis outputs and reference layers as GeoJSON, used by the web map and layouts
 ├── scripts/
 │   ├── fetch/                  download scripts for every source
@@ -125,7 +126,7 @@ The pipeline is deterministic: run on the December 2026 raw inputs it reproduces
 | OpenStreetMap, via public Overpass instances | streets, paths, destinations, parking, buildings | © OpenStreetMap contributors, ODbL. Layers derived from it (networks, walksheds, destinations, parking, 15-minute times) are shared under the ODbL |
 | OpenFreeMap Liberty (OpenMapTiles schema) | basemap in `web/` | OpenMapTiles and OpenStreetMap attribution required |
 | MTA LIRR GTFS (GO203_26) | rail routes, stations, frequency | MTA developer terms (free to use) |
-| NICE Bus GTFS | bus routes, stops, frequency | NICE states no license; raw feed not redistributed here |
+| NICE Bus GTFS | bus routes, stops, frequency | NICE states no license; only the study-area subset is in `data/gtfs_11710/`, so keep the repo private or check with NICE before publishing |
 | US EPA Smart Location Database v3 | National Walkability Index | Public domain |
 | Nassau County Department of Health | fatal crashes 2018–2023 | Public dashboard data |
 | NYSDOT 2019 AADT, as republished by NYS DEC | traffic volumes | Public data |

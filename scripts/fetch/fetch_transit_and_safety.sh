@@ -4,7 +4,8 @@
 set -euo pipefail; cd "$(dirname "$0")/../.."
 mkdir -p data/raw/gtfs data/raw/crash data/raw/aadt data/raw/parcels data/raw/epa
 curl -sf https://rrgtfsfeeds.s3.amazonaws.com/gtfslirr.zip -o data/raw/gtfs/lirr.zip
-curl -sf https://nicebus.com/NICE/media/nicebus-gtfs/NICE_GTFS.zip -o data/raw/gtfs/nice.zip
+# NICE moved its feed in December 2026; gtfs_sources.py finds the current link on nicebus.com/opendata
+curl -sfL "$(python3 scripts/fetch/gtfs_sources.py | awk '/^NICE/{print $2}')" -o data/raw/gtfs/nice.zip
 (cd data/raw/gtfs && rm -rf lirr nice && mkdir lirr nice && unzip -q lirr.zip -d lirr && unzip -q nice.zip -d nice)
 curl -sf -G https://services1.arcgis.com/rsOafHhKLHpnpr4t/arcgis/rest/services/Crashes/FeatureServer/0/query \
   --data-urlencode "where=1=1" --data-urlencode "outFields=*" --data-urlencode "outSR=4326" --data-urlencode "resultRecordCount=2000" \

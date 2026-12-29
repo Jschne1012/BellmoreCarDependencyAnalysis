@@ -106,6 +106,7 @@ pattern and `--workspace` export so the editor works for them too. Map 2 and the
 | `acs_zcta_comparison.json` | Census Reporter tables B01003, B08301, B08303, B11001, B19013, B25044 for 11710, Nassau, NYS (`keys` maps names to geo ids) |
 | `epa_walk.geojson` | EPA National Walkability Index by block group: `nwi`, `int`, `mix`, `vmt` |
 | `transit_routes.geojson` | LIRR Babylon Branch and NICE bus routes; `kind='route'` lines (with colour, offset `off` for shared corridors) and `kind='group'` |
+| `../gtfs_11710/*.zip` | Dated GTFS feeds cut to the routes through 11710 (LIRR Babylon and Montauk; NICE n19, n19X, n54, n55, Mini Mile), with a manifest per date. The `2026-12-10` set matches the analysis |
 | `transit_stops.geojson` | 52 stops: `rail`, weekday/Sat/Sun departures `f_wk`/`f_sat`/`f_sun`, midday headway `f_hw` (min), first/last (`f_first`, `f_last`, minutes after midnight), `cpop` residents in walkshed |
 | `catchment.geojson` | Street-network walksheds: `kind` `bus` / `rail` polygons (with `pop`) and `bus-street` / `rail-street` lines |
 | `destinations.geojson` | 148 daily-needs destinations: `cat` (8 categories), `name`, `in` |
