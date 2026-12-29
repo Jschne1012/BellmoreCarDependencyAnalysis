@@ -1,12 +1,12 @@
 """Build a temporary drag-and-drop label editor for a static layout.
-1. python3 layouts/map02_vehicles_and_commute.py --workspace   (writes build/label_editor/map02_*)
-2. python3 tools/label_editor/build_editor.py map02            (writes build/label_editor/map02_editor.html)
+1. python3 layouts/map05_vehicles_and_commute.py --workspace   (writes build/label_editor/map05_*)
+2. python3 tools/label_editor/build_editor.py map05            (writes build/label_editor/map05_editor.html)
 Open the page, drag labels, copy the JSON it shows, and save it as the override file the page names
-(for Map 2: data/manual/map02_label_positions.json). Then re-run the layout script."""
+(for Map 5: data/manual/map05_label_positions.json). Then re-run the layout script."""
 import sys, json, base64, io, os
 from PIL import Image
 
-key = sys.argv[1] if len(sys.argv) > 1 else 'map02'
+key = sys.argv[1] if len(sys.argv) > 1 else 'map05'
 d = json.load(open(f'build/label_editor/{key}_labels.json'))
 im = Image.open(f'build/label_editor/{key}_frame.png').convert('RGB')
 buf = io.BytesIO(); im.save(buf, 'JPEG', quality=86, optimize=True)

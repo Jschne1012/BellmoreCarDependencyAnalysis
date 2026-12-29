@@ -1,10 +1,10 @@
-"""Map 2: Cars per Household, and How Workers Get to Work. 17x11 in landscape layout, EPSG:2263.
+"""Map 5: Cars per Household, and How Workers Get to Work. 17x11 in landscape layout, EPSG:2263.
 Left: average vehicles available per household by 2020 block group (ACS 2020-2024, table B25044).
 Right: means of transportation to work for 11710, Nassau County and New York State (ACS 2020-2024, B08301).
-Run from the repository root: python3 layouts/map02_vehicles_and_commute.py
-Writes outputs/maps/Map02_Vehicles_and_Commute.pdf and .png (300 dpi).
+Run from the repository root: python3 layouts/map05_vehicles_and_commute.py
+Writes outputs/maps/Map05_Vehicles_and_Commute.pdf and .png (300 dpi).
 
-Manual label placement: positions in data/manual/map02_label_positions.json ({label id: [x_ft, y_ft]})
+Manual label placement: positions in data/manual/map05_label_positions.json ({label id: [x_ft, y_ft]})
 override the automatic ones. To make that file, run with --workspace, which writes the unlabeled map frame
 and every label to build/label_editor/ for tools/label_editor/build_editor.py (a drag-and-drop page)."""
 import sys, os, csv, json, math
@@ -87,7 +87,7 @@ EXT = box(xmin, ymin, xmax, ymax)
 
 # ---------- label registry (manual overrides + workspace export) ----------
 WORKSPACE = '--workspace' in sys.argv
-OVR_PATH = 'data/manual/map02_label_positions.json'
+OVR_PATH = 'data/manual/map05_label_positions.json'
 OVR = json.load(open(OVR_PATH)) if os.path.exists(OVR_PATH) else {}
 LABELS = []
 def put(lid, group, x, y, text, fs, weight='normal', style='normal', color=C['ink'], ha='center', va='center',
@@ -230,16 +230,16 @@ ax.text(x0 + 0.12 * ftin, y0 + 0.86 * ftin, f'Scale 1:{round(scale_denominator(a
 if WORKSPACE:
     from matplotlib.transforms import Bbox
     os.makedirs('build/label_editor', exist_ok=True)
-    fig.savefig('build/label_editor/map02_frame.png', dpi=200, bbox_inches=Bbox([[MX, MY], [MX + MW, MY + MH]]))
-    json.dump(dict(map='Map 2: Cars per Household', frame_in=[MW, MH], extent=[xmin, ymin, xmax, ymax],
-                   override_file=OVR_PATH, labels=LABELS), open('build/label_editor/map02_labels.json', 'w'))
+    fig.savefig('build/label_editor/map05_frame.png', dpi=200, bbox_inches=Bbox([[MX, MY], [MX + MW, MY + MH]]))
+    json.dump(dict(map='Map 5: Cars per Household', frame_in=[MW, MH], extent=[xmin, ymin, xmax, ymax],
+                   override_file=OVR_PATH, labels=LABELS), open('build/label_editor/map05_labels.json', 'w'))
     print('workspace written:', len(LABELS), 'labels'); sys.exit(0)
 
 # ---------- right column ----------
 RX, RW = 8.05, 8.4
 v, n, s = VEH['11710'], VEH['Nassau County'], VEH['New York State']
 c11 = COM['11710'][1]
-fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 2').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
+fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 5').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 10.17 / PAGE_H, 'Cars per Household', fontsize=26, fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 9.62 / PAGE_H, 'Vehicles available per household, and how workers in ZIP 11710 get to work',
          fontsize=10.5, va='top')
@@ -368,7 +368,7 @@ fig.text((RX + RW) / PAGE_W, 0.45 / PAGE_H, f'Grid: state-plane feet · Arrow po
 
 ax.set_xlabel(''); ax.set_ylabel('')
 os.makedirs('outputs/maps', exist_ok=True)
-out = 'outputs/maps/Map02_Vehicles_and_Commute'
+out = 'outputs/maps/Map05_Vehicles_and_Commute'
 fig.savefig(out + '.pdf'); fig.savefig(out + '.png', dpi=300)
 print('scale 1:', round(scale_denominator(ax)), 'classes', counts)
 print({k: {a: round(b, 2) for a, b in d.items()} for k, d in VEH.items()})

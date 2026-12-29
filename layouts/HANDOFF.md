@@ -19,13 +19,12 @@ the repo (zip or GitHub); re-render every layout and check it still reads well. 
 ```bash
 unzip bellmore-11710-car-dependency.zip && cd bellmore-11710-car-dependency   # or git clone
 pip install -r requirements.txt            # add --break-system-packages in a managed Python
-python3 layouts/map01_locating_bellmore.py     # run every script from the repository root
-python3 layouts/map02_vehicles_and_commute.py
+python3 layouts/build_story.py     # every page in story order, run from the repository root
 ```
 
 Layouts read only `data/processed/` (plus `data/manual/` for label overrides), so `data/raw/` is not needed.
 Fira Sans ships in `layouts/fonts/` (SIL Open Font License) and is registered by `template.py`, so output matches on any
-machine. Re-rendering Map 1 and Map 2 unchanged should reproduce `outputs/maps/` exactly; use that as a first check.
+machine. Re-rendering Map 2 and Map 5 unchanged should reproduce `outputs/maps/` exactly; use that as a first check.
 
 ## House style and conventions
 
@@ -39,7 +38,7 @@ machine. Re-rendering Map 1 and Map 2 unchanged should reproduce `outputs/maps/`
   grid convergence noted), scale bar in miles with feet equivalents plus the representative fraction, state-plane grid
   ticks every 5,000 or 10,000 ft, data sources, projection note (`template.CRS_NOTE`), credit, date.
 - **Palette:** `template.C`. Accent `#c2410c` marks 11710 and the study's own findings; inks are near-black and greys;
-  water `#cde0e8`. Map 2 uses a five-class orange ramp for vehicles per household and flat green `#a6d49a` for parks,
+  water `#cde0e8`. Map 5 uses a five-class orange ramp for vehicles per household and flat green `#a6d49a` for parks,
   with no outline. Keep new ramps consistent with this warm-accent, grey-context look.
 - **Type:** Fira Sans. Titles 26 pt bold; subtitle 10.5 pt; body 8–8.3 pt; legend 7 pt; notes about 6 pt.
 - **Layout pattern so far:** map frame on the left, a right column (x from about 8.05 in) with series line, title,
@@ -56,13 +55,18 @@ convergence · `scale_bar(ax, fx, fy, miles=(…))` · `inset_scale(...)` · `ex
 `ll2sp(lon, lat)` / `sp2ll(x, y)` coordinate helpers · constants `C`, `HALO`, `HALO_W`, `CREDIT`, `SERIES`, `CRS_NOTE`,
 `FT_PER_MI`, `PAGE_W`, `PAGE_H`.
 
-## Maps finished so far
+## Map story, draft 1 (22 Dec 2026)
 
-**Map 1: Locating Bellmore** (`map01_locating_bellmore.py`). Main frame 11 × 10 in at about 1:53,000, centred on
+All 15 pages exist; see `docs/map_story_draft1_log.md` for every step and decision. New pages use `layouts/story.py`
+(same frame as Map 5). The two pages below kept their layouts and were renumbered to story order.
+
+## Maps finished before draft 1
+
+**Map 2: Locating Bellmore** (`map02_locating_bellmore.py`, formerly Map 1). Main frame 11 × 10 in at about 1:53,000, centred on
 11710, with hamlet, town and road labels; two insets on the right (New York State; New York City and Long Island,
 with the 24.5 mi line to Midtown Manhattan). Finished.
 
-**Map 2: Cars per Household** (`map02_vehicles_and_commute.py`). Finished, with these decisions from Ryann:
+**Map 5: Cars per Household** (`map05_vehicles_and_commute.py`, formerly Map 2). Finished, with these decisions from Ryann:
 - Left: choropleth of average vehicles available per household by block group (ACS 2020–2024 B25044), 1:38,000.
   Classes under 1.90 / 1.90–2.09 / 2.10–2.29 / 2.30–2.49 / 2.50+. Block groups with under half their population inside
   11710 are hatched and unlabeled.
@@ -78,17 +82,17 @@ with the 24.5 mi line to Midtown Manhattan). Finished.
 
 ## Moving labels by hand (label editor)
 
-Map 2 sends every map label through `put(id, group, x, y, text, …)`, which applies overrides from
-`data/manual/map02_label_positions.json` (`{label id: [x_ft, y_ft]}`). To let Ryann drag labels:
+Map 5 sends every map label through `put(id, group, x, y, text, …)`, which applies overrides from
+`data/manual/map05_label_positions.json` (`{label id: [x_ft, y_ft]}`). To let Ryann drag labels:
 
 ```bash
-python3 layouts/map02_vehicles_and_commute.py --workspace   # unlabeled frame + label list to build/label_editor/
-python3 tools/label_editor/build_editor.py map02             # build/label_editor/map02_editor.html
+python3 layouts/map05_vehicles_and_commute.py --workspace   # unlabeled frame + label list to build/label_editor/
+python3 tools/label_editor/build_editor.py map05             # build/label_editor/map05_editor.html
 ```
 
 Publish that HTML as an artifact; Ryann drags labels, presses "Copy positions" and pastes the JSON back. Merge it into
 the override file (keep existing entries unless she resets them) and re-render. New maps should copy the same `put()`
-pattern and `--workspace` export so the editor works for them too. Map 1 does not use the registry yet.
+pattern and `--workspace` export so the editor works for them too. Map 2 and the draft-1 pages do not use the registry yet.
 
 ## Data in `data/processed/` (all EPSG:4326 GeoJSON unless noted)
 

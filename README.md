@@ -6,9 +6,9 @@ This repository holds a complete spatial analysis of the two Long Island hamlets
 
 Map by Jadon Schneider, December 2026.
 
-![Map 1: Locating Bellmore](outputs/maps/Map01_Locating_Bellmore.png)
+![Map 2: Locating Bellmore](outputs/maps/Map02_Locating_Bellmore.png)
 
-![Map 2: Cars per Household](outputs/maps/Map02_Vehicles_and_Commute.png)
+![Map 5: Cars per Household](outputs/maps/Map05_Vehicles_and_Commute.png)
 
 ## Key findings
 
@@ -47,7 +47,7 @@ bellmore-11710-car-dependency/
 │   ├── pipeline/               numbered processing steps 10–50, plus projlib.py (EPSG:2263 helpers)
 │   └── run_pipeline.sh         runs every step in order
 ├── web/                        interactive MapLibre map, with its basemap bundled for offline use
-├── layouts/                    17×11 in static map layouts (template, one script per map, fonts, HANDOFF.md)
+├── layouts/                    17×11 in map-story pages (template, story.py, one script per page, build_story.py, fonts, HANDOFF.md)
 ├── outputs/
 │   ├── maps/                   PDF and 300 dpi PNG layouts
 │   └── gis/                    GeoPackage of every layer in EPSG:2263
@@ -78,8 +78,7 @@ python3 -m http.server 8000
 ```bash
 bash scripts/fetch/fetch_all.sh      # download every raw input into data/raw (and the basemap into web/)
 bash scripts/run_pipeline.sh         # rebuild data/processed and the GeoPackage (about a minute)
-python3 layouts/map01_locating_bellmore.py
-python3 layouts/map02_vehicles_and_commute.py
+python3 layouts/build_story.py         # all 15 map-story pages, joined into outputs/maps/Bellmore_11710_Map_Story_Draft1.pdf
 ```
 
 The pipeline is deterministic: run on the December 2026 raw inputs it reproduces the published results feature for feature. A fresh download will differ slightly, because transit schedules, OpenStreetMap and some agency layers change over time. Public Overpass (OpenStreetMap) mirrors are sometimes down; set `OVERPASS_URL` to switch.
@@ -102,6 +101,7 @@ The pipeline is deterministic: run on the December 2026 raw inputs it reproduces
 | 44 | `44_traffic_volumes.py` | `aadt.geojson` |
 | 45 | `45_reference_layers.py` | `ref_*.geojson` context layers, `parks_nassau.geojson`, `acs_zcta_comparison.json` for the layouts |
 | 46 | `46_parks.py` | `parks.geojson`: county parks layer plus pocket parks from park-class parcels inside 11710 |
+| 60 | `60_change_scenario.py` | `change_scenario.json`, `change_sites.geojson`: homes and access scenarios for Map 14 |
 | 50 | `50_export_geopackage.py` | `outputs/gis/…gpkg` |
 
 ## Methods in brief
@@ -121,7 +121,7 @@ The pipeline is deterministic: run on the December 2026 raw inputs it reproduces
 | US Census Bureau (TIGERweb, TIGER/Line 2024, cartographic boundaries, 2020 Census) | boundary, blocks, population, context maps | Public domain |
 | US Census Bureau ACS 2020–2024 5-year, via the Census Reporter API | income, vehicles, commuting | Public domain |
 | Nassau County GIS, Parcels_2026_Clean | parcels and property classes | Check Nassau County's terms before redistributing |
-| Nassau County GIS, Nassau_Parks | parkland on Map 2 | Check Nassau County's terms before redistributing |
+| Nassau County GIS, Nassau_Parks | parkland on the maps | Check Nassau County's terms before redistributing |
 | OpenStreetMap, via public Overpass instances | streets, paths, destinations, parking, buildings | © OpenStreetMap contributors, ODbL. Layers derived from it (networks, walksheds, destinations, parking, 15-minute times) are shared under the ODbL |
 | OpenFreeMap Liberty (OpenMapTiles schema) | basemap in `web/` | OpenMapTiles and OpenStreetMap attribution required |
 | MTA LIRR GTFS (GO203_26) | rail routes, stations, frequency | MTA developer terms (free to use) |

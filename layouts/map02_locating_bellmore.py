@@ -1,6 +1,6 @@
-"""Map 1: Locating Bellmore. 17x11 in landscape layout, EPSG:2263.
-Run from the repository root: python3 layouts/map01_locating_bellmore.py
-Writes outputs/maps/Map01_Locating_Bellmore.pdf and .png (300 dpi)."""
+"""Map 2: Locating Bellmore. 17x11 in landscape layout, EPSG:2263.
+Run from the repository root: python3 layouts/map02_locating_bellmore.py
+Writes outputs/maps/Map02_Locating_Bellmore.pdf and .png (300 dpi)."""
 import sys, csv, json, math
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
 from template import *
@@ -148,7 +148,7 @@ ax.text(x0 + 0.12 * ax._ft_per_in, y0 + 0.86 * ax._ft_per_in, f'Scale 1:{round(s
 
 # ---------- right column ----------
 RX, RW = 12.05, 4.45
-fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 1').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
+fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 2').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 10.17 / PAGE_H, 'Locating Bellmore', fontsize=26, fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 9.62 / PAGE_H, 'Bellmore and North Bellmore, ZIP 11710\nTown of Hempstead, Nassau County, New York',
          fontsize=10.5, va='top', linespacing=1.35)
@@ -244,7 +244,7 @@ fig.text(RX / PAGE_W, 1.12 / PAGE_H,
 fig.text(RX / PAGE_W, 0.45 / PAGE_H, CREDIT, fontsize=7.5, fontweight='bold', va='bottom')
 
 for a_ in (ax, axA, axB): a_.set_xlabel(''); a_.set_ylabel('')
-out = 'outputs/maps/Map01_Locating_Bellmore'
+out = 'outputs/maps/Map02_Locating_Bellmore'
 import os; os.makedirs('outputs/maps', exist_ok=True)
 fig.savefig(out + '.pdf')
 fig.savefig(out + '.png', dpi=300)
