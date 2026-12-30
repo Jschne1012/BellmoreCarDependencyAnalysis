@@ -1,0 +1,36 @@
+{
+ "westbound": {
+  "wk": 60,
+  "per_hour_am": 4.0,
+  "per_hour_mid": 2.17,
+  "per_hour_pm": 2.75,
+  "per_hour_eve": 2.6,
+  "midday_trips": 13,
+  "midday_wait_min": 28,
+  "sat": 45,
+  "sun": 45,
+  "headsigns": [
+   "Atlantic Terminal",
+   "Grand Central",
+   "Penn Station"
+  ]
+ },
+ "eastbound": {
+  "wk": 52,
+  "per_hour_am": 1.33,
+  "per_hour_mid": 2.17,
+  "per_hour_pm": 3.75,
+  "per_hour_eve": 2.6,
+  "midday_trips": 13,
+  "midday_wait_min": 28,
+  "sat": 41,
+  "sun": 41,
+  "headsigns": [
+   "Babylon",
+   "Massapequa",
+   "Seaford",
+   "Speonk",
+   "Wantagh"
+  ]
+ }
+}

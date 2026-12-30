@@ -5,13 +5,14 @@ walkshed (catchment.geojson). Two scenarios:
 
 A. New homes. Candidate acres x 15, 30 and 45 homes per acre (apartments over shops), by walkshed tier.
 
-B. Daily-needs access. For groceries and healthcare, up to 3 new locations are placed one at a time on the candidate site
+B. Daily-needs access. For groceries and pharmacies (the weakest store-type categories once NPPES practices were
+   added on 28 Dec 2026; healthcare reaches 93% of residents on foot), up to 3 new locations are placed one at a time on the candidate site
    that adds the most residents within a 15-minute walk (greedy). Walking follows step 33 exactly: OSM walk network from
    step 30, homes snapped to the nearest street or path node, destinations snapped to the nearest node within 984 ft
-   (300 m), 3 mph (80 m per minute). Baseline times for the two categories are recomputed on the same network and points
-   of interest, so before and after use identical inputs.
+   (300 m), 3 mph (80 m per minute). Destinations come from destlib, exactly as in step 33, so the baseline matches
+   Map 9.
 
-In:  data/interim/osmnets.pkl (step 30), data/raw/osm/pois.json, data/processed/parcels.geojson, catchment.geojson,
+In:  data/interim/osmnets.pkl (step 30), data/raw/osm/pois.json, supplementary_destinations.geojson (via destlib), data/processed/parcels.geojson, catchment.geojson,
      data/interim/pop_fallback.json (optional)
 Out: data/processed/change_scenario.json, data/processed/change_sites.geojson
 Run from the repository root (or via scripts/run_pipeline.sh)."""
@@ -46,18 +47,10 @@ def times_from(points):
     d = nx.single_source_dijkstra_path_length(G, src, cutoff=CUT, weight='w'); G.remove_node(src)
     return [(d[n] + a) / SPEED if n in d else None for n, a in hs]
 
-# existing destinations, categorized as in step 33
-def cat(t):
-    s = t.get('shop'); a = t.get('amenity')
-    if s in ('supermarket', 'greengrocer', 'grocery'): return 'grocery'
-    if a in ('clinic', 'doctors', 'hospital') or t.get('healthcare') in ('clinic', 'doctor', 'hospital', 'centre'): return 'health'
-    return None
-existing = {'grocery': [], 'health': []}
-for e in json.load(open('data/raw/osm/pois.json'))['elements']:
-    c = cat(e.get('tags', {}))
-    if not c: continue
-    lat = e.get('lat') or e.get('center', {}).get('lat'); lon = e.get('lon') or e.get('center', {}).get('lon')
-    if lat is not None: existing[c].append(Point(P(lon, lat)))
+# existing destinations: the same set step 33 uses (destlib)
+from destlib import load_destinations
+_dest, _, _ = load_destinations(N, G)
+existing = {c: [Point(xy) for xy in _dest.get(c, [])] for c in ('grocery', 'pharmacy')}
 
 # candidate sites
 cat_ = json.load(open('data/processed/catchment.geojson'))['features']
@@ -80,7 +73,7 @@ homesA = {str(d): {t: round(acres[t] * d) for t in acres} | {'total': round(sum(
 # B. access, greedy placement
 site_t = [times_from([s['pt']]) for s in sites]
 out = {}
-for c in ('grocery', 'health'):
+for c in ('grocery', 'pharmacy'):
     base = times_from(existing[c])
     ok = [t is not None and t <= LIMIT for t in base]
     steps = [dict(n=0, residents=round(sum(p for p, o in zip(pop, ok) if o)), pct=round(100 * sum(p for p, o in zip(pop, ok) if o) / TOT, 1))]
@@ -98,7 +91,7 @@ for c in ('grocery', 'health'):
 
 res = dict(total_residents=round(TOT), sites=len(sites), acres={k: round(v, 1) for k, v in acres.items()},
            homes=homesA, densities=list(DENS), access=out, walk_mph=3, limit_min=LIMIT,
-           note='Baseline recomputed on the 22 Dec 2026 OSM download; Map 9 shares come from the 9 Dec 2026 run.')
+           note='Same destinations, network and OSM download (22 Dec 2026) as step 33.')
 json.dump(res, open('data/processed/change_scenario.json', 'w'), indent=1)
 feats = []
 for i, s in enumerate(sites):

@@ -9,5 +9,6 @@ python3 scripts/fetch/fetch_parks.py
 bash scripts/fetch/fetch_census.sh
 bash scripts/fetch/fetch_transit_and_safety.sh
 python3 scripts/fetch/fetch_osm.py all
+python3 scripts/fetch/fetch_supplementary_destinations.py   # NYS food stores, CMS NPPES primary care, Census geocoder
 python3 scripts/fetch/fetch_basemap.py
 echo "All raw inputs downloaded. Next: bash scripts/run_pipeline.sh"

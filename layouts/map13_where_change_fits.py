@@ -4,6 +4,8 @@ add homes and daily needs. Zoning districts are not in the repository.
 Run from the repository root: python3 layouts/map13_where_change_fits.py
 Writes outputs/maps/Map13_Where_Change_Fits.pdf and .png (300 dpi)."""
 import re
+import pandas as pd
+from matplotlib.patches import Patch, Rectangle as Rect
 from story import *
 
 par = layer('parcels.geojson'); cat = layer('catchment.geojson'); parking = layer('parking.geojson')
@@ -29,20 +31,63 @@ fig, ax, ctx = base_page()
 need[need.n >= 2].plot(ax=ax, color='#f5d9c2', lw=0, zorder=3)
 need[need.n < 2].plot(ax=ax, color='#efebe3', lw=0, zorder=3)
 draw_parks(ax, ctx)
-gpd.GeoSeries([rail], crs=CRS).boundary.plot(ax=ax, color='#2f5f7e', lw=1.0, ls=(0, (4, 2)), zorder=6)
-gpd.GeoSeries([bus], crs=CRS).boundary.plot(ax=ax, color='#c2541f', lw=0.8, ls=(0, (4, 2)), zorder=6)
+RAILE, BUSE = '#2f5f7e', '#c2541f'
+plt.rcParams['hatch.linewidth'] = 0.7
+gpd.GeoSeries([rail], crs=CRS).boundary.plot(ax=ax, color=RAILE, lw=0.8, zorder=6)
+gpd.GeoSeries([bus], crs=CRS).boundary.plot(ax=ax, color=BUSE, lw=0.7, zorder=6)
 TC = {'station': '#6a2c91', 'bus': '#b08cc9'}
 sites.plot(ax=ax, color=sites.tier.map(TC), edgecolor='white', lw=0.3, zorder=7)
 pon = gpd.overlay(parking[['geometry']], com[['geometry']], how='intersection')
-pon.plot(ax=ax, facecolor='none', edgecolor='white', hatch='////', lw=0, zorder=7.5)
+HATCH = '#2a1838'
+pon.plot(ax=ax, facecolor='none', edgecolor=HATCH, hatch='////', lw=0, zorder=7.5)
 draw_water_edges(ax, ctx)
-overlay(ax, ctx, mute_roads=True, station_labels=True)
+overlay(ax, ctx, mute_roads=True, station_labels=True, skip_labels=('Merrick Rd (NY 27A)',))   # under the inset
+
+
+# ---------- inset: station area and Merrick Rd strip at 1:12,000 (transformation L11b) ----------
+IX0, IY0, IW, IH = 0.18, 1.55, 2.62, 2.75          # page inches, over open water and land outside the ZIP
+ICX, ICY = 1115930, 182520                          # EPSG:2263 feet; 1 in = 1,000 ft
+IEXT = (ICX - IW * 500, ICY - IH * 500, ICX + IW * 500, ICY + IH * 500)
+ax.add_patch(Rect((IEXT[0], IEXT[1]), IEXT[2] - IEXT[0], IEXT[3] - IEXT[1], fc='none', ec=C['ink'], lw=0.9, zorder=30))
+iax = frame(fig, MX + IX0, MY + IY0, IW, IH, IEXT, bg=C['water'], lw=1.0)
+IB = box(*IEXT)
+gpd.GeoSeries([IB.difference(ctx['W'])], crs=CRS).plot(ax=iax, color=LAND, lw=0, zorder=1)
+need[need.intersects(IB)].plot(ax=iax, color=['#f5d9c2' if n >= 2 else '#efebe3' for n in need[need.intersects(IB)].n], edgecolor='white', lw=0.3, zorder=2)
+ist = ctx['streets'][ctx['streets'].intersects(IB)]
+ist.plot(ax=iax, color='white', lw=1.6, zorder=3)
+gpd.GeoSeries([rail], crs=CRS).boundary.plot(ax=iax, color=RAILE, lw=0.9, zorder=4)
+gpd.GeoSeries([bus], crs=CRS).boundary.plot(ax=iax, color=BUSE, lw=0.8, zorder=4)
+sites[sites.intersects(IB)].plot(ax=iax, color=sites[sites.intersects(IB)].tier.map(TC), edgecolor='white', lw=0.5, zorder=5)
+pon[pon.intersects(IB)].plot(ax=iax, facecolor='none', edgecolor=HATCH, hatch='////', lw=0, zorder=5.5)
+gpd.GeoSeries([ctx['W'].intersection(IB)], crs=CRS).plot(ax=iax, color=C['water'], lw=0, zorder=5.3)
+gpd.GeoSeries([ctx['W'].intersection(IB)], crs=CRS).boundary.plot(ax=iax, color=C['waterline'], lw=0.5, zorder=5.4)
+lv = layer('ref_lirr_network.geojson').geometry.intersection(IB)
+lv.plot(ax=iax, color=C['rail'], lw=3.2, zorder=6); lv.plot(ax=iax, color='white', lw=1.2, ls=(0, (4, 4)), zorder=6.1)
+bst = layer('ref_lirr_stations.geojson'); bst = bst[bst['name'] == 'Bellmore']
+bst.plot(ax=iax, color='white', edgecolor=C['ink'], markersize=90, lw=1.8, zorder=7)
+iax.text(bst.geometry.x.iloc[0], bst.geometry.y.iloc[0] + 150, 'Bellmore station', fontsize=6.8, fontstyle='italic', fontweight='bold',
+         ha='center', va='bottom', path_effects=HALO, zorder=9)
+INAMES = [('Sunrise Highway', 'Sunrise Hwy', 0.80, 170), ('Merrick Road', 'Merrick Rd', 0.25, 0), ('Bellmore Avenue', 'Bellmore Ave', 0.55, 0),
+          ('Bedford Avenue', 'Bedford Ave', 0.40, 0), ('Royle Street', 'Royle St', 0.5, 0)]
+for nm, lab, at, dy in INAMES:
+    g = ist[ist['name'] == nm]
+    if not len(g): raise ValueError('inset label matches no street: ' + nm)
+    gl = unary_union(g.geometry.intersection(IB.buffer(-150)))
+    ln = max(([gl] if gl.geom_type == 'LineString' else list(gl.geoms)), key=lambda q: q.length)
+    q = ln.interpolate(at, normalized=True)
+    line_label(iax, gl, (q.x, q.y), lab, fs=6.4, weight='bold' if nm in ('Sunrise Highway', 'Merrick Road') else 'normal', dy=dy, z=10)
+iax.set_xlabel(''); iax.set_ylabel('')
+iax.text(0.0, 1.012, 'Inset: station area and Merrick Rd, 1:12,000', transform=iax.transAxes, fontsize=6.8, fontweight='bold', va='bottom',
+         path_effects=HALO, zorder=11, clip_on=False)
+sb = 500 / (iax.get_xlim()[1] - iax.get_xlim()[0])
+iax.plot([0.0, sb], [-0.022, -0.022], transform=iax.transAxes, color=C['ink'], lw=2.4, zorder=11, solid_capstyle='butt', clip_on=False)
+iax.text(sb + 0.02, -0.022, '500 ft', transform=iax.transAxes, fontsize=6, va='center', zorder=11, path_effects=HALO, clip_on=False)
 
 # ---------- right column ----------
 by_st = sites.groupby('street').acres.sum().sort_values(ascending=False)
 header(fig, 13, 'Where Change Fits',
        'Commercial land and parking within walking distance of transit, where land use could change',
-       f'Zoning districts are not mapped in this draft, so this page uses today\'s land use instead. {A:.0f} acres of shop, office and parking land\n'
+       f'Zoning districts are not in the study\'s data, so this page uses today\'s land use instead. {A:.0f} acres of shop, office and parking land\n'
        f'lie inside a walkshed, {As:.0f} of them within a ½-mile walk of Bellmore station. Today it holds shops, offices and {park_on:.0f} acres of open-air parking. Allowing\n'
        f'homes above shops and new daily-needs uses here would put more people where transit and stores already are (Map 14).')
 tiles(fig, [('Candidate land', f'{A:.0f} ac', 'inside a\nwalkshed', f'{len(com)} shop and office parcels', True),
@@ -53,19 +98,21 @@ LY = 7.42
 section(fig, LY, 'Map legend', 'Candidate sites (commercial land use standing in for zoning)')
 rows = [(TC['station'], 'Commercial parcel, ½-mile walk to station', f'{sites[sites.tier == "station"].acres.sum():.0f} ac', None, None),
         (TC['bus'], 'Commercial parcel, ¼-mile walk to a bus stop', f'{sites[sites.tier == "bus"].acres.sum():.0f} ac', None, None),
-        (TC['bus'], 'Surface parking on those parcels', f'{park_on:.0f} ac', 'white', '////'),
+        (TC['bus'], 'Surface parking on those parcels', f'{park_on:.0f} ac', HATCH, '////'),
         ('#f5d9c2', 'Homes with 2 or more access gaps (Map 12)', None, None, None),
         ('#efebe3', 'Other homes', None, None, None)]
-swatches(fig, RX, LY - 0.56, rows, count_x=3.3)
-ref_legend(fig, RX + 4.55, LY - 0.24, ['zip', 'lirr', 'station', 'park'],
-           extra=[(Line2D([], [], color='#2f5f7e', lw=1.0, ls=(0, (4, 2))), 'Edge of ½-mile walk to the station'),
-                  (Line2D([], [], color='#c2541f', lw=1.0, ls=(0, (4, 2))), 'Edge of ¼-mile walk to a bus stop')])
+y = swatches(fig, RX, LY - 0.56, rows, count_x=3.3)
+yr = ref_legend(fig, RX + 4.55, LY - 0.24, ['zip', 'lirr', 'station', 'park'],
+           extra=[(Line2D([], [], color=RAILE, lw=1.0), 'Edge of ½-mile walk to the station'),
+                  (Line2D([], [], color=BUSE, lw=1.0), 'Edge of ¼-mile walk to a bus stop'),
+                  (Patch(fc='none', ec=C['ink'], lw=0.9), 'Inset area (1:12,000)')])
 
-CY0 = 5.20
+CY0 = chart_top(y, yr)
 section(fig, CY0, 'Candidate land by street', 'Acres of candidate sites, grouped by the street in each parcel\'s address')
-top = by_st.head(8)[::-1]
+top = by_st.head(8)
+top = pd.concat([top, pd.Series({f'Other streets ({len(by_st) - 8})': by_st.iloc[8:].sum()})])[::-1]
 cax = fig.add_axes([(RX + 2.6) / PAGE_W, 2.2 / PAGE_H, (RW - 3.3) / PAGE_W, (CY0 - 2.85) / PAGE_H])
-cax.barh(range(len(top)), top.values, color='#8a5aab', height=0.65, zorder=3)
+cax.barh(range(len(top)), top.values, color=['#c9c3b8'] + ['#8a5aab'] * (len(top) - 1), height=0.65, zorder=3)
 for i, v in enumerate(top.values):
     cax.text(v + 0.4, i, f'{v:.1f} ac', va='center', fontsize=6.6)
 cax.set_yticks(range(len(top))); cax.set_yticklabels(top.index, fontsize=7.2)

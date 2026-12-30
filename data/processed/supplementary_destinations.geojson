@@ -1,0 +1,2870 @@
+{
+"type": "FeatureCollection",
+"features": [
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "SALPINO ITALIAN FOOD MARKET",
+"addr": "1540 NEWBRIDGE RD",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"sqft": 9600.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.54053,
+40.68387
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "NORTH SHORE FARMS BELLMORE",
+"addr": "2820 JERUSALEM AVE",
+"city": "BELLMORE",
+"zip": "11710",
+"sqft": 15000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.527122,
+40.691725
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "STOP&SHOP 0547",
+"addr": "2450 JERUSALEM AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"sqft": 57000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.54106,
+40.69051
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "STOP&SHOP 2555",
+"addr": "2160 S MERRICK MALL&SMITH ST",
+"city": "MERRICK",
+"zip": "11566",
+"sqft": 20000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.54786,
+40.66754
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "KING KULLEN 7",
+"addr": "1340 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"sqft": 20000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.50951,
+40.68984
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "STEW LEONARDS EAST MEADOW",
+"addr": "1897 FRONT ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"sqft": 70000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.56427,
+40.72139
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "WALMART #4184",
+"addr": "3335 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"sqft": 49000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.51291,
+40.72597
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "BJS WHOLESALE CLUB 160",
+"addr": "3635 HEMPSTEAD TPKE #######",
+"city": "LEVITTOWN",
+"zip": "11756",
+"sqft": 120000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.501458,
+40.725689
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "STOP&SHOP 555",
+"addr": "3750 HEMPSTEAD TPKE ####",
+"city": "LEVITTOWN",
+"zip": "11756",
+"sqft": 50000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.49695,
+40.72473
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "grocery",
+"name": "TARGET 1264",
+"addr": "3850 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"sqft": 136000.0,
+"source": "NYS Retail Food Stores"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.49371,
+40.72531
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2374 JERUSALEM AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.544418,
+40.690973
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "31 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 4,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.55273,
+40.665277
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2154 NEWBRIDGE RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 4,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.537979,
+40.668847
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2566 JERUSALEM AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.537598,
+40.691234
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2750 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.524203,
+40.663926
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2631 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.528324,
+40.663099
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2495 NEWBRIDGE RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.535217,
+40.659609
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2053 BELLMORE AVE",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.526896,
+40.673015
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "521 JERUSALEM AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.537668,
+40.691231
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1836 BELLMORE AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.53201,
+40.678886
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2016 NEWBRIDGE RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.538712,
+40.6728
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2073 NEWBRIDGE RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 4,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.538256,
+40.671068
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2459 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.534783,
+40.661954
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1201 GEORGE RD",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.532534,
+40.689902
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1488 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.50994,
+40.685635
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "905 SIEMS CT",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.539901,
+40.699449
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2982 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.516067,
+40.663506
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1872 BELLMORE AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.53132,
+40.678144
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "701 HOOVER ST",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.533065,
+40.706093
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "719 BRIGGS ST",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.527251,
+40.67666
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2386 WALLEN LN",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.542836,
+40.687352
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2883 JUDITH DR",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.520973,
+40.65122
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1985 NEWBRIDGE RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.538697,
+40.673485
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2446 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.535292,
+40.661755
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1179 NEWBRIDGE RD",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.5428,
+40.691672
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2204 BELLMORE AVE",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.524706,
+40.670019
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2353 LEGION ST",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.528977,
+40.653018
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2962 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.516817,
+40.663388
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2592 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.530021,
+40.662616
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1450 BELLMORE AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.542507,
+40.685494
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "312 BEDFORD AVE # A",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.526688,
+40.667086
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2814A MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.521865,
+40.66437
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2601 JERUSALEM AVE",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.536345,
+40.691424
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2442 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.535401,
+40.661738
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2570 N JERUSALEM RD",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.539822,
+40.70599
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1173 BELLMORE RD",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.533574,
+40.692385
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2370 WALLEN LN",
+"city": "NORTH BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.543002,
+40.687264
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2085 BELLMORE AVE",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.526303,
+40.672285
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2527 MERRICK RD",
+"city": "BELLMORE",
+"zip": "11710",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.532397,
+40.662342
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "33 NANCY BLVD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.551939,
+40.672267
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "951 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.565785,
+40.697052
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2209 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.542395,
+40.659884
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2916 FRANKEL BLVD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.537562,
+40.651827
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1825 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555641,
+40.653706
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2119 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.545752,
+40.658275
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "131 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.553342,
+40.666359
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1989 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.550149,
+40.655915
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1928 LOWELL LN",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.54648,
+40.644887
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2225 FARRELL COURT",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.539108,
+40.65557
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1735 CARROLL AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.565774,
+40.669527
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2094 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.553864,
+40.667604
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "47 MONTAUK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.55361,
+40.652618
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "128 N HEWLETT AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.551364,
+40.668314
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "150 HEWLETT AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.54772,
+40.659167
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2121 DONNA DR",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.53222,
+40.643462
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1955 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.550666,
+40.65552
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1469 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.560137,
+40.683287
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3130 DENTON DR",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.547991,
+40.641032
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1693 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.557606,
+40.677127
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1846 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555701,
+40.672079
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "56 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.55273,
+40.665277
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2276 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.551631,
+40.662182
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1010 MERRICK AVE",
+"city": "NORTH MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.565581,
+40.696169
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2559 LINDEN LN",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.550405,
+40.655799
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2937 BOND DRIVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.5506,
+40.643469
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1808 MERRICK RD",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.556104,
+40.653505
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2116 MERRICK AVE",
+"city": "MERRICK",
+"zip": "11566",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.553342,
+40.666359
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2840 JERUSALEM AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 6,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.526574,
+40.691744
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2929 JERUSALEM AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.523411,
+40.691982
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3541 JERUSALEM AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.500825,
+40.69375
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1136 FORTUNE CT",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.502491,
+40.695131
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2155 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.510826,
+40.667886
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1259 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.507972,
+40.691652
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1630 OLD MILL RD",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.516932,
+40.680927
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2020 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.510586,
+40.670851
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3375 PARK AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.507478,
+40.674116
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2857 JERUSALEM AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.526076,
+40.691876
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3366 PARK AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.507799,
+40.673949
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1269 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.508033,
+40.691424
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3318 MERRICK RD",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.508052,
+40.664759
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1228 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.507898,
+40.692776
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1820 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.509833,
+40.677028
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3305 JERUSALEM AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.509894,
+40.693349
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3401 MERRICK RD",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.504884,
+40.664973
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2941 MURDOCK RD",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.523095,
+40.692846
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1599 WANTAGH AVE",
+"city": "WANTAGH",
+"zip": "11793",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.509962,
+40.682583
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2201 HEMPSTEAD TPKE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 98,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555688,
+40.725299
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1900 HEMPSTEAD TPKE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.566477,
+40.72396
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "797 MERRICK AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.567799,
+40.701904
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1704 NOBLE ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.554411,
+40.708155
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "295 E MEADOW AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.561352,
+40.716622
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "380 MERRICK AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.572717,
+40.712744
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "30 NEWBRIDGE RD",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 5,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.544578,
+40.723618
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2400 HEMPSTEAD TPKE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.547198,
+40.724704
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2578 HEMPSTEAD TPKE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.540244,
+40.723998
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "602 MERRICK AVE",
+"city": "E MEADOWS",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.570006,
+40.706777
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "100 CARMAN AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555032,
+40.729655
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "522 E MEADOW AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.556254,
+40.711512
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2201 HEMSTEAD TPKE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555688,
+40.725299
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2201 HEMPSTEAD TPKE NASSAU UNIVERSITY MEDICAL CENT",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555688,
+40.725299
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1617 FRONT ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.571537,
+40.715305
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1757 FRONT ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.567579,
+40.717791
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1620 FRONT ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.571441,
+40.715216
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "200 CARMAN AVE APT 20B",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.554574,
+40.73181
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "528 MERRICK AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.57032,
+40.707369
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "101 ROSE DR",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.562351,
+40.726843
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1740 FRONT ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.567958,
+40.717409
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "200 CARMAN AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.554574,
+40.73181
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2350 KENMORE ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.547965,
+40.710559
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1752 POWERS AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.555817,
+40.710427
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "403 MERRICK AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.572169,
+40.711819
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2047 HEMPSTEAD TPKE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.560699,
+40.724802
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1764 GERALD AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.569659,
+40.722283
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2246 BRIGHT AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.546672,
+40.724242
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "258 E MEADOW AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.562196,
+40.717514
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "47 DIAMOND AVE",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.539758,
+40.722688
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "371 STAR ST",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.542253,
+40.714496
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "339 BELLMORE RD",
+"city": "EAST MEADOW",
+"zip": "11554",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.53388,
+40.71593
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3276 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.515054,
+40.725809
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1 RANCH LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.508317,
+40.725459
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "550 GARDINERS AVE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.514934,
+40.710844
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2900 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 3,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.528755,
+40.724403
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "34 BOOTH LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.538803,
+40.742609
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "44 CUTTER LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.508806,
+40.730804
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2870 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.531107,
+40.724453
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "2920 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.527921,
+40.724448
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "135 CENTER LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.524527,
+40.717527
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "15 COUNTRY SQUIRE CT",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.536383,
+40.741339
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3601 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 4,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.502517,
+40.725682
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "1 SAUCER LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.50015,
+40.720787
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "18 BENT LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.519603,
+40.728031
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "636 WANTAGH AVE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.502358,
+40.709116
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3000 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 4,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.525212,
+40.724599
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "58 CHURCH RD",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.527712,
+40.728898
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "213 SPRINGTIME LN N",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.504211,
+40.711288
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "542 GARDINERS AVE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.51506,
+40.711208
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "64 DIVISION AVE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 2,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.527216,
+40.727479
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "185 N WANTAGH AVE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.496794,
+40.730736
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "3254 HEMPSTEAD TPKE",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.515499,
+40.725794
+]
+}
+},
+{
+"type": "Feature",
+"properties": {
+"cat": "health",
+"name": "Primary care practice",
+"addr": "25 ASTRONOMY LN",
+"city": "LEVITTOWN",
+"zip": "11756",
+"providers": 1,
+"source": "CMS NPPES"
+},
+"geometry": {
+"type": "Point",
+"coordinates": [
+-73.511176,
+40.734517
+]
+}
+}
+],
+"retrieved": "2026-12-28",
+"unmatched": [
+"27-30 SUNRISE HWY, 11710",
+"100 CENTRE AVE, 11710",
+"389 MERRICK AVE, 11566",
+"155 MERRICK AVE, 11566",
+"418 MERRICK AVE, 11566",
+"222 MERRICK AVE, 11566",
+"2174 HEWLETT AVE, 11566",
+"30 MERRICK AVE, 11554",
+"60 MERRICK AVE, 11554",
+"NASSAU UNIVERSITY MEDICAL CENTER, 11554",
+"100 JERUSALEM AVE, 11756",
+"175 JERUSALEM AVE, 11756"
+]
+}

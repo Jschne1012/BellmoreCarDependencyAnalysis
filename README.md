@@ -79,7 +79,7 @@ python3 -m http.server 8000
 ```bash
 bash scripts/fetch/fetch_all.sh      # download every raw input into data/raw (and the basemap into web/)
 bash scripts/run_pipeline.sh         # rebuild data/processed and the GeoPackage (about a minute)
-python3 layouts/build_story.py         # all 15 map-story pages, joined into outputs/maps/Bellmore_11710_Map_Story_Draft1.pdf
+python3 layouts/build_story.py         # all 15 map-story pages, joined into outputs/maps/Bellmore_11710_Map_Story.pdf (+ _small.pdf for email)
 ```
 
 The pipeline is deterministic: run on the December 2026 raw inputs it reproduces the published results feature for feature. A fresh download will differ slightly, because transit schedules, OpenStreetMap and some agency layers change over time. Public Overpass (OpenStreetMap) mirrors are sometimes down; set `OVERPASS_URL` to switch.

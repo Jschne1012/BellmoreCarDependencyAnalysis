@@ -1,5 +1,5 @@
 """OpenStreetMap streets, destinations, parking, buildings and crossings via a public Overpass API instance.
-Usage (from the repository root): python3 scripts/fetch/fetch_osm.py [highways|pois|land|all]
+Usage (from the repository root): python3 scripts/fetch/fetch_osm.py [highways|pois|land|water|all]
 Set OVERPASS_URL to use another instance."""
 import subprocess, sys, time, json, os
 OP=os.environ.get("OVERPASS_URL","https://maps.mail.ru/osm/tools/overpass/api/interpreter")
@@ -35,3 +35,11 @@ if WHAT in ('land','all'): run(f"""[out:json][timeout:300];
  node["highway"~"^(crossing|traffic_signals)$"]({Z});
 );
 out geom tags;""","data/raw/osm/landuse.json")
+if WHAT in ('water','all'): time.sleep(20); run(f"""[out:json][timeout:300];
+(
+ way["waterway"~"^(canal|river|stream|ditch|drain|tidal_channel)$"]({BIG});
+ nwr["natural"="water"]({BIG});
+ nwr["water"]({BIG});
+ nwr["natural"="wetland"]({BIG});
+);
+out geom tags;""","data/raw/osm/water.json")

@@ -9,7 +9,10 @@ from shapely.ops import unary_union, transform
 from shapely.strtree import STRtree
 import sys as _s, os as _o; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__file__))); from projlib import P, Pi, fw, bw, ft, FT_PER_M, SQFT_PER_ACRE, SQFT_PER_SQMI, FT_PER_MI
 Z=fw(shape(json.load(open('data/processed/zcta11710.geojson'))['features'][0]['geometry']))
-AREA_SQMI=Z.area/SQFT_PER_SQMI
+# densities use LAND area (Census ALAND), not the whole ZCTA polygon, which includes water (28 Dec 2026)
+_zf=[f for f in json.load(open('data/processed/zcta11710.geojson'))['features'] if f['properties'].get('kind')=='zcta'][0]
+AREA_SQMI=_zf['properties']['aland']/2589988.11
+TOTAL_SQMI=Z.area/SQFT_PER_SQMI
 H=json.load(open('data/raw/osm/highways.json'))['elements']
 N={e['id']:P(e['lon'],e['lat']) for e in H if e['type']=='node'}
 W=[e for e in H if e['type']=='way']
@@ -86,7 +89,7 @@ acre=lambda a: round(a/SQFT_PER_ACRE,1)
 res={'parking_ac':acre(PU.area),'building_ac':acre(BU.area),'commercial_land_ac':acre(COM.area),
      'commercial_parking_ac':acre(PU.intersection(COM).area),'commercial_bldg_ac':acre(BU.intersection(COM).area),
      'station_parking_ac':acre(PU.intersection(st).area),'station_comm_bldg_ac':acre(BU.intersection(COM).intersection(st).area),
-     'intersections':nint,'int_per_sqmi':round(nint/AREA_SQMI),'dead_ends':len(dead),'area_sqmi':round(AREA_SQMI,2),
+     'intersections':nint,'int_per_sqmi':round(nint/AREA_SQMI),'dead_ends':len(dead),'area_sqmi':round(AREA_SQMI,2),'total_sqmi':round(TOTAL_SQMI,2),
      'rail_ft':round(railin.length),'rail_mi':round(railin.length/FT_PER_MI,2),'rail_crossings':len(xs),'rail_spacing_ft':round(railin.length/max(1,len(xs))),'rail_max_gap_ft':round(max(gaps)) if gaps else None,'crs':'EPSG:2263'}
 print(res)
 pk=[]

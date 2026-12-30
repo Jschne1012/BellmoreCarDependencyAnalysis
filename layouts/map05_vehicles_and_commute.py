@@ -11,6 +11,7 @@ import sys, os, csv, json, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from template import *
 import geopandas as gpd
+import pandas as pd
 import numpy as np
 from shapely.geometry import box, LineString, Point
 from shapely.ops import unary_union
@@ -25,9 +26,9 @@ zcta = rd('data/processed/zcta11710.geojson'); zcta = zcta[zcta.kind == 'zcta']
 Z = zcta.geometry.iloc[0]
 bg = rd("data/processed/acs11710.geojson"); bg["geometry"] = bg.geometry.make_valid().buffer(0)
 places = rd('data/processed/ref_places.geojson')
-water = rd('data/processed/ref_water.geojson')
+water = rd('data/processed/water.geojson')      # TIGER area water + NHD canals and creeks (step 47)
 roads = rd('data/processed/ref_roads.geojson')
-parks = rd('data/processed/parks_nassau.geojson')
+parks = rd('data/processed/parks.geojson')   # county parks plus 11710 pocket parks
 PARK = '#a6d49a'
 
 ACS = json.load(open('data/processed/acs_zcta_comparison.json'))
@@ -121,16 +122,24 @@ pk = pk[~pk.is_empty]
 pk.plot(ax=ax, color=PARK, lw=0, zorder=4.5)
 gpd.clip(sv, Z).plot(ax=ax, color='white', lw=0.35, alpha=0.55, zorder=5)
 bgl.boundary.plot(ax=ax, color='white', lw=0.9, zorder=6)
-wclip.boundary.plot(ax=ax, color=C['waterline'], lw=0.35, zorder=6)
+gpd.GeoSeries([W], crs=CRS).boundary.plot(ax=ax, color=C['waterline'], lw=0.35, zorder=6)
 
 # hamlet line between Bellmore and North Bellmore
 pl = places[places.NAME.isin(['Bellmore', 'North Bellmore'])]
 hl = pl[pl.NAME == 'Bellmore'].boundary.iloc[0].intersection(pl[pl.NAME == 'North Bellmore'].boundary.iloc[0])
 gpd.GeoSeries([hl], crs=CRS).plot(ax=ax, color=C['ink'], lw=0.8, ls=(0, (4, 2)), alpha=0.7, zorder=7)
 
+
+# Main roads the Census layer lacks here (Merrick Rd, Bellmore Ave): drawn from OpenStreetMap in the same style (28 Dec 2026)
+_osm = rd('data/processed/ref_streets_osm.geojson')
+OSM_MAIN = _osm[_osm.highway.isin(['primary', 'secondary', 'primary_link', 'secondary_link']) & _osm['name'].isin(['Merrick Road', 'Bellmore Avenue'])]
+OSM_NAMES = {'Merrick Rd': 'Merrick Road', 'Bellmore Ave': 'Bellmore Avenue'}
+
 # roads
 rv = roads[roads.intersects(EXT)].copy(); rv['geometry'] = rv.intersection(EXT)
 r1 = rv[rv.MTFCC == 'S1100']; r2 = rv[rv.MTFCC == 'S1200']
+om = OSM_MAIN[OSM_MAIN.intersects(EXT)].copy(); om['geometry'] = om.intersection(EXT)
+r2 = pd.concat([r2[['geometry']], om[['geometry']]], ignore_index=True)
 r2.plot(ax=ax, color='white', lw=2.6, zorder=8); r1.plot(ax=ax, color='white', lw=4.2, zorder=8)
 r2.plot(ax=ax, color='#7d838a', lw=1.1, zorder=9); r1.plot(ax=ax, color='#585e66', lw=2.4, zorder=9)
 
@@ -169,6 +178,8 @@ for _, b in bg[bg.w >= 0.5].iterrows():
 # road labels
 def rlab(names, lon, lat, text, fs=6.2, weight='normal', dy=0):
     g = rv[rv.FULLNAME.isin(names)]
+    if not len(g):
+        g = om[om['name'].isin([OSM_NAMES.get(n, n) for n in names])]
     if not len(g): return
     r = _Rec(); line_label(r, unary_union(g.geometry), ll2sp(lon, lat), text, fs=fs, color='#3b3f45', weight=weight, dy=dy, z=17)
     x, y, t, k = r.last
@@ -180,6 +191,7 @@ rlab(['Merrick Rd', 'State Rte 27A'], -73.5555, 40.6575, 'Merrick Rd (NY 27A)', 
 rlab(['Hempstead Tpke', 'State Rte 24'], -73.5505, 40.7115, 'Hempstead Tpke (NY 24)', dy=-500)
 rlab(['Newbridge Rd', 'State Rte 106'], -73.5385, 40.7005, 'Newbridge Rd', dy=-430)
 rlab(['Jerusalem Ave'], -73.5600, 40.6990, 'Jerusalem Ave', dy=420)
+rlab(['Bellmore Ave'], -73.5232, 40.6815, 'Bellmore Ave', dy=380)
 
 # place labels
 # hamlet names: nearest open spot to each hamlet's center that clears the value labels, stations and major roads
@@ -239,7 +251,7 @@ if WORKSPACE:
 RX, RW = 8.05, 8.4
 v, n, s = VEH['11710'], VEH['Nassau County'], VEH['New York State']
 c11 = COM['11710'][1]
-fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 5').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
+fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 5 · Built for driving').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 10.17 / PAGE_H, 'Cars per Household', fontsize=26, fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 9.62 / PAGE_H, 'Vehicles available per household, and how workers in ZIP 11710 get to work',
          fontsize=10.5, va='top')
@@ -290,11 +302,11 @@ H = [
     ((Line2D([], [], color='white', lw=4.0), Line2D([], [], color=C['ink'], lw=1.7)), 'ZIP 11710 (Census 2020 ZCTA)'),
     (Line2D([], [], color=C['ink'], lw=0.9, ls=(0, (4, 2)), alpha=0.7), 'Bellmore / North Bellmore line'),
     (Line2D([], [], color='#585e66', lw=2.4), 'Parkway'),
-    (Line2D([], [], color='#7d838a', lw=1.2), 'Major road or state route'),
+    (Line2D([], [], color='#7d838a', lw=1.2), 'Major road or state route (Census; OSM for Merrick Rd, Bellmore Ave)'),
     (Line2D([], [], color='#b9b5ad', lw=0.8), 'Local street (OpenStreetMap)'),
     ((Line2D([], [], color=C['rail'], lw=2.4), Line2D([], [], color='white', lw=1.0, ls=(0, (3, 3)))), 'LIRR Babylon Branch'),
     (Line2D([], [], marker='o', color='none', markerfacecolor='white', markeredgecolor=C['ink'], markeredgewidth=1.5, markersize=7), 'LIRR station'),
-    (Patch(fc=PARK, ec='none', lw=0), 'Parkland (county and town parks)'),
+    (Patch(fc=PARK, ec='none', lw=0), 'Parkland'),
     (Patch(fc=C['water'], ec=C['waterline'], lw=0.5), 'Water'),
 ]
 lax = fig.add_axes([(RX + 4.55) / PAGE_W, (LY - 1.95) / PAGE_H, 3.8 / PAGE_W, 1.57 / PAGE_H]); lax.axis('off')
@@ -359,8 +371,8 @@ fig.text(RX / PAGE_W, 1.28 / PAGE_H,
          'Data: US Census Bureau, American Community Survey 2020–2024 5-year estimates, tables B25044 (Tenure by Vehicles Available) and B08301 (Means of\n'
          'Transportation to Work), retrieved through Census Reporter. Vehicles available are cars, vans and trucks kept at home for household use; "5 or more" is\n'
          'counted as 5, so averages are slightly low. Block-group estimates carry wide margins of error; read classes as approximate. Block groups are 2020 geography\n'
-         'clipped to ZCTA 11710. Parkland: Nassau County GIS, Nassau_Parks. Streets: OpenStreetMap contributors (ODbL). Roads, water, places: Census 2024 TIGER/Line.\n'
-         'LIRR: MTA GTFS. ' + CRS_NOTE,
+         'clipped to ZCTA 11710. Parkland: Nassau County GIS parks plus park-class parcels. Streets: OpenStreetMap contributors (ODbL). Roads, water, places: Census 2024 TIGER/Line.\n'
+         'Canals and creeks: USGS National Hydrography Dataset. LIRR: MTA GTFS. ' + CRS_NOTE,
          fontsize=5.9, va='top', color=C['mute'], linespacing=1.38)
 fig.text(RX / PAGE_W, 0.45 / PAGE_H, CREDIT, fontsize=7.5, fontweight='bold', va='bottom')
 fig.text((RX + RW) / PAGE_W, 0.45 / PAGE_H, f'Grid: state-plane feet · Arrow points to true north (convergence {abs(conv):.1f}°)',

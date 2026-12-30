@@ -1,4 +1,4 @@
-"""Shared parts for the Bellmore map story pages (draft 1, December 2026).
+"""Shared parts for the Bellmore map story pages (December 2026).
 
 Every story page uses the same left map frame as Map 5: 7 x 10 in at 1:38,000, centred on ZIP 11710,
 in EPSG:2263, so the pages line up when flipped through. The right column (x from 8.05 in, 8.4 in wide)
@@ -26,6 +26,11 @@ from matplotlib.legend_handler import HandlerTuple
 
 plt.rcParams['text.parse_math'] = False      # dollar signs in text are literal
 PARK = '#a6d49a'
+# Colour meaning across the deck: warm orange = car dependence and need; cool blue-green = access (colour-blind safe)
+ACCESS5 = ['#edf8f6', '#b2e2d8', '#66c2a4', '#2ca25f', '#006d4c']
+NEED_RED = '#c2410c'
+NORES = '#d9d5cc'
+CENSUS_POP = 35155     # 2020 Census, blocks in ZCTA 11710 (sum of POP100 x area share, blocks11710.geojson)
 LAND = '#ebe8e1'
 P = 'data/processed/'
 RX, RW = 8.05, 8.4
@@ -60,7 +65,7 @@ def base_page(scale=SCALE, shift=(300, 0), streets=True, geom=None):
     ax = frame(fig, fx, fy, fw, fh, ext, bg=C['water'], lw=1.2)
     xmin, xmax = ax.get_xlim(); ymin, ymax = ax.get_ylim()
     EXT = box(xmin, ymin, xmax, ymax)
-    water = layer('ref_water.geojson')
+    water = layer('water.geojson')                 # TIGER area water + NHD canals and creeks (step 47)
     wclip = water[water.intersects(EXT)].copy(); wclip['geometry'] = wclip.intersection(EXT)
     W = unary_union(wclip.geometry.make_valid().buffer(0))
     land = EXT.difference(W)
@@ -81,29 +86,47 @@ def draw_parks(ax, ctx, z=4.5):
 
 
 def draw_water_edges(ax, ctx):
-    ctx['wclip'].boundary.plot(ax=ax, color=C['waterline'], lw=0.35, zorder=6)
+    """Water drawn over the page's data fills (parcels and blocks run out into the canals), then the shoreline.
+    Zorder 5.3 keeps it under roads, outlines, symbols and labels (6 and up)."""
+    if ctx.get('water_drawn'): return
+    gpd.GeoSeries([ctx['W']], crs=CRS).plot(ax=ax, color=C['water'], lw=0, zorder=5.3)
+    gpd.GeoSeries([ctx['W']], crs=CRS).boundary.plot(ax=ax, color=C['waterline'], lw=0.35, zorder=6)
+    ctx['water_drawn'] = True
 
 
-ROAD_LABELS = [  # (TIGER names, anchor lon, lat, text, offset ft) as on Map 5
-    (['Southern State Pkwy'], -73.5545, 40.6935, 'SOUTHERN STATE PKWY', -520, True),
-    (['Wantagh State Pkwy'], -73.5085, 40.6585, 'WANTAGH STATE PKWY', -480, True),
-    (['Sunrise Hwy', 'State Rte 27'], -73.5555, 40.6645, 'Sunrise Hwy (NY 27)', 560, False),
-    (['Merrick Rd', 'State Rte 27A'], -73.5555, 40.6575, 'Merrick Rd (NY 27A)', -500, False),
-    (['Newbridge Rd', 'State Rte 106'], -73.5385, 40.7005, 'Newbridge Rd', -430, False),
-    (['Jerusalem Ave'], -73.5600, 40.6990, 'Jerusalem Ave', 420, False),
+MAIN_HW = ('trunk', 'primary', 'secondary', 'trunk_link', 'primary_link', 'secondary_link')
+# (source, names, anchor lon/lat or None = middle of the road inside 11710, text, offset ft, bold)
+PARTS = {1: 'Setting', 2: 'Setting', 3: 'Setting', 4: 'Built for driving', 5: 'Built for driving', 6: 'Built for driving',
+         7: 'Getting to work', 8: 'Getting to work', 9: 'Daily needs', 10: 'Daily needs', 11: 'By bike',
+         12: 'What would help', 13: 'What would help', 14: 'What would help', 15: 'Methods'}
+def series_line(n, kind='Map'):
+    return f'{SERIES} · {kind} {n} · {PARTS[n]}'.upper()
+
+ROAD_LABELS = [
+    ('tiger', ['Southern State Pkwy'], (-73.5545, 40.6935), 'SOUTHERN STATE PKWY', -520, True),
+    ('tiger', ['Wantagh State Pkwy'], (-73.5085, 40.6585), 'WANTAGH STATE PKWY', -480, True),
+    ('osm', ['Sunrise Highway'], (-73.5555, 40.6645), 'Sunrise Hwy (NY 27)', 560, False),
+    ('osm', ['Merrick Road'], (-73.5470, 40.6570), 'Merrick Rd (NY 27A)', -430, False),
+    ('osm', ['Newbridge Road'], (-73.5385, 40.7005), 'Newbridge Rd', -430, False),
+    ('osm', ['Jerusalem Avenue'], (-73.5600, 40.6990), 'Jerusalem Ave', 420, False),
+    ('osm', ['Bellmore Avenue'], (-73.5232, 40.6815), 'Bellmore Ave', 380, False),
 ]
 HAMLETS = [('NORTH BELLMORE', -73.5395, 40.6872), ('BELLMORE', -73.5290, 40.6590)]
 NEIGHBORS = [('MERRICK', -73.5640, 40.6560), ('WANTAGH', -73.5020, 40.6700)]
 
 
-def overlay(ax, ctx, roads=True, road_labels=True, stations=True, station_labels=False, hamlets=True,
+def overlay(ax, ctx, roads=True, road_labels=True, skip_labels=(), stations=True, station_labels=True, hamlets=True,
             neighbors=True, outline=True, mute_roads=False):
     """Reference layers drawn over the page's data (zorder 8-18), then frame furniture."""
     EXT = ctx['EXT']
+    draw_water_edges(ax, ctx)
     rv = layer('ref_roads.geojson'); rv = rv[rv.intersects(EXT)].copy(); rv['geometry'] = rv.intersection(EXT)
     ctx['roads'] = rv
+    sv = ctx['streets']; main = sv[sv.highway.isin(MAIN_HW)]
+    ctx['main'] = main
     if roads:
-        r1 = rv[rv.MTFCC == 'S1100']; r2 = rv[rv.MTFCC == 'S1200']
+        # parkways and expressways from TIGER (S1100); main roads from OpenStreetMap, which has every road the text names
+        r1 = rv[rv.MTFCC == 'S1100']; r2 = main
         a = 0.55 if mute_roads else 1.0
         r2.plot(ax=ax, color='white', lw=2.6, zorder=8, alpha=a); r1.plot(ax=ax, color='white', lw=4.2, zorder=8, alpha=a)
         r2.plot(ax=ax, color='#7d838a', lw=1.1, zorder=9, alpha=a); r1.plot(ax=ax, color='#585e66', lw=2.4, zorder=9, alpha=a)
@@ -119,14 +142,18 @@ def overlay(ax, ctx, roads=True, road_labels=True, stations=True, station_labels
         svs.plot(ax=ax, color='white', edgecolor=C['ink'], markersize=58, lw=1.7, zorder=14)
         if station_labels:
             for _, s in svs.iterrows():
-                ax.text(s.geometry.x, s.geometry.y + 700, s['name'], fontsize=6.6, fontstyle='italic', ha='center',
-                        va='bottom', path_effects=HALO, zorder=15)
+                main_st = s['name'] == 'Bellmore'
+                ax.text(s.geometry.x, s.geometry.y + 700, 'Bellmore station' if main_st else s['name'], fontsize=7.2 if main_st else 6.4,
+                        fontstyle='italic', fontweight='bold' if main_st else 'normal', ha='center', va='bottom',
+                        path_effects=HALO, zorder=24)
     if roads and road_labels:
-        for names, lon, lat, text, dy, bold in ROAD_LABELS:
-            g = rv[rv.FULLNAME.isin(names)]
-            if len(g):
-                line_label(ax, unary_union(g.geometry), ll2sp(lon, lat), text, fs=6.3 if bold else 6.2, color='#3b3f45',
-                           weight='bold' if bold else 'normal', dy=dy, z=17)
+        for src, names, anchor, text, dy, bold in ROAD_LABELS:
+            if text in skip_labels: continue
+            g = rv[rv.FULLNAME.isin(names)] if src == 'tiger' else main[main['name'].isin(names)]
+            if not len(g):
+                raise ValueError(f'road label {text!r}: no {src} geometry named {names}')
+            line_label(ax, unary_union(g.geometry), ll2sp(*anchor), text, fs=6.3 if bold else 6.2, color='#3b3f45',
+                       weight='bold' if bold else 'normal', dy=dy, z=17)
     if hamlets:
         for nm, lon, lat in HAMLETS:
             x, y = ll2sp(lon, lat)
@@ -154,7 +181,7 @@ def furniture(ax, ctx):
 
 
 def header(fig, n, title, subtitle, para, y_para=9.30):
-    fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + f' · Map {n}').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
+    fig.text(RX / PAGE_W, 10.42 / PAGE_H, series_line(n), fontsize=7, color=C['accent'], fontweight='bold', va='top')
     fig.text(RX / PAGE_W, 10.17 / PAGE_H, title, fontsize=26, fontweight='bold', va='top')
     fig.text(RX / PAGE_W, 9.62 / PAGE_H, subtitle, fontsize=10.5, va='top')
     fig.text(RX / PAGE_W, y_para / PAGE_H, para, fontsize=8.3, va='top', color=C['mute'], linespacing=1.4)
@@ -196,7 +223,7 @@ def swatches(fig, x, y, rows, sw=0.62, sh=0.17, step=0.205, count_x=2.05):
 REF = {
     'zip': ((Line2D([], [], color='white', lw=4.0), Line2D([], [], color=C['ink'], lw=1.7)), 'ZIP 11710 (Census 2020 ZCTA)'),
     'parkway': (Line2D([], [], color='#585e66', lw=2.4), 'Parkway'),
-    'road': (Line2D([], [], color='#7d838a', lw=1.2), 'Major road or state route'),
+    'road': (Line2D([], [], color='#7d838a', lw=1.2), 'Main road (OpenStreetMap)'),
     'street': (Line2D([], [], color='#b9b5ad', lw=0.8), 'Local street (OpenStreetMap)'),
     'lirr': ((Line2D([], [], color=C['rail'], lw=2.4), Line2D([], [], color='white', lw=1.0, ls=(0, (3, 3)))), 'LIRR Babylon Branch'),
     'station': (Line2D([], [], marker='o', color='none', markerfacecolor='white', markeredgecolor=C['ink'], markeredgewidth=1.5, markersize=7), 'LIRR station'),
@@ -213,6 +240,11 @@ def ref_legend(fig, x, ytop, keys, extra=(), w=3.8, title='Reference features'):
     lax.legend([a for a, _ in H], [b for _, b in H], loc='upper left', frameon=False, fontsize=7, handlelength=2.6,
                labelspacing=0.42, borderaxespad=0, handler_map={tuple: HandlerTuple(ndivide=None, pad=0)})
     return ytop - 0.24 - h
+
+
+def chart_top(*bottoms, gap=0.32):
+    """Top of the next right-column section: just below the lowest legend block."""
+    return min(bottoms) - gap
 
 
 def notes(fig, text, y=1.28):
@@ -243,6 +275,9 @@ def residents_points():
 
 def pct(x, d=1):
     return f'{x:.{d}f}%'
+
+
+GAPC = ['#d6e6ec', '#f5c6a0', '#e07f45', '#9c3a0c']   # no gap (cool) to all three gaps (warm)
 
 
 def need_overlay():

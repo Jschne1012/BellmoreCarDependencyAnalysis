@@ -21,7 +21,7 @@ Z = zcta.geometry.iloc[0]
 P = R + 'data/processed/'
 places = rd(P + 'ref_places.geojson')
 cousub = rd(P + 'ref_county_subdivisions.geojson')
-water = rd(P + 'ref_water.geojson')
+water = rd(P + 'water.geojson')                 # TIGER area water + NHD canals and creeks (step 47)
 roads = rd(P + 'ref_roads.geojson')
 states = rd(P + 'ref_states.geojson')
 counties = rd(P + 'ref_counties.geojson')
@@ -41,12 +41,13 @@ EXT = box(xmin, ymin, xmax, ymax)
 
 # land = extent minus water
 wclip = water[water.intersects(EXT)].copy(); wclip['geometry'] = wclip.intersection(EXT)
-land = EXT.difference(unary_union(wclip.geometry.buffer(0)))
+WU = unary_union(wclip.geometry.buffer(0))
+land = EXT.difference(WU)
 gpd.GeoSeries([land], crs=CRS).plot(ax=ax, color=C['land'], lw=0, zorder=1)
-wclip.boundary.plot(ax=ax, color=C['waterline'], lw=0.35, zorder=2)
+gpd.GeoSeries([WU], crs=CRS).boundary.plot(ax=ax, color=C['waterline'], lw=0.35, zorder=2)
 
 # 11710 highlight
-zcta.plot(ax=ax, color=C['accentfill'], alpha=0.55, lw=0, zorder=3)
+gpd.GeoSeries([zcta.geometry.iloc[0].difference(WU)], crs=CRS).plot(ax=ax, color=C['accentfill'], alpha=0.55, lw=0, zorder=3)   # land only
 
 # hamlet / village boundaries
 pl = places[places.intersects(EXT)].copy(); pl['geometry'] = pl.intersection(EXT)
@@ -55,12 +56,20 @@ pl.boundary.plot(ax=ax, color=C['faint'], lw=0.55, ls=(0, (3, 2)), zorder=4)
 # town boundaries
 towns = cousub[(cousub.COUNTYFP == '059') & cousub.intersects(EXT)].copy()
 tb = unary_union([g.boundary for g in towns.geometry]).intersection(EXT.buffer(-10))
-tb = tb.difference(unary_union(wclip.geometry.buffer(0)).buffer(200))  # keep the line on land
+tb = tb.difference(WU.buffer(200))  # keep the line on land
 gpd.GeoSeries([tb], crs=CRS).plot(ax=ax, color='#6f6a62', lw=1.1, ls=(0, (6, 2, 1, 2)), zorder=5)
+
+
+# Main roads the Census layer lacks here (Merrick Rd, Bellmore Ave): drawn from OpenStreetMap in the same style (28 Dec 2026)
+_osm = rd('data/processed/ref_streets_osm.geojson')
+OSM_MAIN = _osm[_osm.highway.isin(['primary', 'secondary', 'primary_link', 'secondary_link']) & _osm['name'].isin(['Merrick Road', 'Bellmore Avenue'])]
+OSM_NAMES = {'Merrick Rd': 'Merrick Road', 'Bellmore Ave': 'Bellmore Avenue'}
 
 # roads
 rv = roads[roads.intersects(EXT)].copy(); rv['geometry'] = rv.intersection(EXT)
 r2 = rv[rv.MTFCC == 'S1200']; r1 = rv[rv.MTFCC == 'S1100']
+om = OSM_MAIN[OSM_MAIN.intersects(EXT)].copy(); om['geometry'] = om.intersection(EXT)
+r2 = pd.concat([r2[['geometry']], om[['geometry']]], ignore_index=True)
 r2.plot(ax=ax, color='white', lw=2.4, zorder=6); r1.plot(ax=ax, color='white', lw=4.4, zorder=6)
 r2.plot(ax=ax, color=C['road2'], lw=1.2, zorder=7); r1.plot(ax=ax, color=C['road1'], lw=2.6, zorder=8)
 
@@ -90,6 +99,8 @@ for _, s in sv.iterrows():
 # road labels (name, filter, anchor lon/lat, text)
 def rlab(names, lon, lat, text, fs=6.3, weight='normal', dy=0):
     g = rv[rv.FULLNAME.isin(names)]
+    if not len(g):
+        g = om[om['name'].isin([OSM_NAMES.get(n, n) for n in names])]
     if len(g) == 0: return
     line_label(ax, unary_union(g.geometry), ll2sp(lon, lat), text, fs=fs, color='#3b3f45', weight=weight, dy=dy)
 rlab(['Southern State Pkwy'], -73.585, 40.6795, 'SOUTHERN STATE PKWY', fs=6.6, weight='bold')
@@ -97,7 +108,7 @@ rlab(['Wantagh State Pkwy'], -73.506, 40.648, 'WANTAGH STATE PKWY', fs=6.6, weig
 rlab(['Meadowbrook State Pkwy'], -73.578, 40.632, 'MEADOWBROOK STATE PKWY', fs=6.6, weight='bold')
 rlab(['Seaford Oyster Bay Expy'], -73.4865, 40.6855, 'SEAFORD–OYSTER BAY EXPY', fs=6.6, weight='bold')
 rlab(['Sunrise Hwy', 'State Rte 27'], -73.556, 40.6638, 'Sunrise Hwy (NY 27)', dy=650)
-rlab(['Merrick Rd', 'State Rte 27A'], -73.512, 40.6578, 'Merrick Rd (NY 27A)', dy=-600)
+rlab(['Merrick Rd', 'State Rte 27A'], -73.5462, 40.6588, 'Merrick Rd (NY 27A)', dy=-480)   # west of the ZIP, clear of WANTAGH and the Merrick station label
 rlab(['Hempstead Tpke', 'State Rte 24'], -73.585, 40.712, 'Hempstead Tpke (NY 24)', dy=-560)
 rlab(['Newbridge Rd', 'State Rte 106'], -73.5445, 40.7005, 'Newbridge Rd (NY 106)', dy=-520)
 rlab(['Jerusalem Ave'], -73.588, 40.7008, 'Jerusalem Ave', dy=480)
@@ -148,14 +159,14 @@ ax.text(x0 + 0.12 * ax._ft_per_in, y0 + 0.86 * ax._ft_per_in, f'Scale 1:{round(s
 
 # ---------- right column ----------
 RX, RW = 12.05, 4.45
-fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 2').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
+fig.text(RX / PAGE_W, 10.42 / PAGE_H, (SERIES + ' · Map 2 · Setting').upper(), fontsize=7, color=C['accent'], fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 10.17 / PAGE_H, 'Locating Bellmore', fontsize=26, fontweight='bold', va='top')
 fig.text(RX / PAGE_W, 9.62 / PAGE_H, 'Bellmore and North Bellmore, ZIP 11710\nTown of Hempstead, Nassau County, New York',
          fontsize=10.5, va='top', linespacing=1.35)
 fig.text(RX / PAGE_W, 9.05 / PAGE_H,
          'Two hamlets on Long Island\'s South Shore, 24.5 miles east of Midtown\n'
          'Manhattan, on the LIRR Babylon Branch and Sunrise Highway.\n'
-         '35,155 residents (2020 Census) on 5.5 square miles.', fontsize=8.3, va='top', color=C['mute'], linespacing=1.4)
+         '35,155 residents (2020 Census) on 4.9 square miles of land.', fontsize=8.3, va='top', color=C['mute'], linespacing=1.4)
 rule(fig, RX, 8.32, RW)
 
 # inset A: New York State
@@ -237,9 +248,9 @@ fig.text(RX / PAGE_W, 1.58 / PAGE_H,
          f'Grid convergence at the north arrow {abs(conv):.1f}°; arrow points to true north.',
          fontsize=6.1, va='top', color=C['mute'], linespacing=1.35)
 fig.text(RX / PAGE_W, 1.12 / PAGE_H,
-         'Sources: US Census Bureau 2024 TIGER/Line (places, county subdivisions,\n'
-         'roads, water) and 2024 cartographic boundary files; Census 2020 ZCTA\n'
-         '11710 and population; MTA LIRR GTFS (GO203_26).',
+         'Sources: US Census Bureau 2024 TIGER/Line and cartographic boundary\n'
+         'files; USGS National Hydrography Dataset (canals, creeks); Census 2020\n'
+         'ZCTA 11710 and population; MTA LIRR GTFS (GO203_26).',
          fontsize=6.1, va='top', color=C['mute'], linespacing=1.35)
 fig.text(RX / PAGE_W, 0.45 / PAGE_H, CREDIT, fontsize=7.5, fontweight='bold', va='bottom')
 

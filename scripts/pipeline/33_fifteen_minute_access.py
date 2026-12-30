@@ -1,5 +1,6 @@
 """Step 33: 15-minute access. Network travel time from each residential parcel to the nearest destination in
 8 categories, walking (3 mph), cycling on any road and on low-stress streets (9.3 mph).
+Destinations: OpenStreetMap plus NYS licensed groceries and NPPES primary-care practices (destlib.py, 28 Dec 2026).
 Out: data/processed/destinations.geojson, fifteen_summary.json; w15/b15/l15 and wt/bt/lt on parcels
 Run from the repository root (or via scripts/run_pipeline.sh)."""
 import json, math, pickle
@@ -12,27 +13,12 @@ import sys as _s, os as _o; _s.path.insert(0,_o.path.dirname(_o.path.abspath(__f
 D=pickle.load(open('data/interim/osmnets.pkl','rb')); N=D['N']
 Z=fw(shape(json.load(open('data/processed/zcta11710.geojson'))['features'][0]['geometry']))
 CATS=[('grocery','Groceries'),('pharmacy','Pharmacy'),('school','School'),('park','Park or playground'),('library','Library'),('health','Healthcare'),('food','Café or restaurant'),('errand','Post office or bank')]
-def cat(t):
-    s=t.get('shop'); a=t.get('amenity'); l=t.get('leisure')
-    if s in ('supermarket','greengrocer','grocery'): return 'grocery'
-    if a=='pharmacy' or s=='chemist': return 'pharmacy'
-    if a=='school': return 'school'
-    if l in ('park','playground'): return 'park'
-    if a=='library': return 'library'
-    if a in ('clinic','doctors','hospital') or t.get('healthcare') in ('clinic','doctor','hospital','centre'): return 'health'
-    if a in ('cafe','restaurant','fast_food') or s in ('bakery','deli'): return 'food'
-    if a in ('post_office','bank'): return 'errand'
-    return None
-dest=defaultdict(list); out=[]
-for e in json.load(open('data/raw/osm/pois.json'))['elements']:
-    t=e.get('tags',{}); c=cat(t)
-    if not c: continue
-    lat=e.get('lat') or e.get('center',{}).get('lat'); lon=e.get('lon') or e.get('center',{}).get('lon')
-    if lat is None: continue
-    if c=='park' and t.get('access') in ('private','no'): continue
-    dest[c].append(P(lon,lat)); 
-    p=Point(P(lon,lat))
-    if Z.buffer(1500).contains(p): out.append({'type':'Feature','properties':{'cat':c,'name':t.get('name',''),'in':Z.contains(p)},'geometry':{'type':'Point','coordinates':[round(lon,6),round(lat,6)]}})
+from destlib import load_destinations
+dest, _feats, SUP = load_destinations(N, D['walk'])
+out=[]
+for d in _feats:
+    p=Point(P(*d['lonlat']))
+    if Z.buffer(1500).contains(p): out.append({'type':'Feature','properties':{'cat':d['cat'],'name':d['name'],'src':d['src'],'in':Z.contains(p)},'geometry':{'type':'Point','coordinates':[round(d['lonlat'][0],6),round(d['lonlat'][1],6)]}})
 print({c:len(v) for c,v in dest.items()})
 print('inside 11710',Counter(f['properties']['cat'] for f in out if f['properties']['in']))
 json.dump({'type':'FeatureCollection','features':out},open('data/processed/destinations.geojson','w'),separators=(',',':'))
@@ -67,7 +53,7 @@ for m,G,speed,cut in MODES:
     print(m,'done',flush=True)
 # summarize
 tot=sum(p for *_,p in res)
-summary={'total':round(tot),'cats':[c for c,_ in CATS],'labels':dict(CATS)}
+summary={'total':round(tot),'cats':[c for c,_ in CATS],'labels':dict(CATS),'supplementary':SUP,'osm_retrieved':'2026-12-22'}
 for m,*_ in MODES:
     cnt=[sum(1 for c,_ in CATS if times[m][c][k] is not None and times[m][c][k]<=15) for k in range(len(res))]
     summary[m]={'by_cat':{c:round(100*sum(p for k,(*_,p) in enumerate(res) if times[m][c][k] is not None and times[m][c][k]<=15)/tot,1) for c,_ in CATS},

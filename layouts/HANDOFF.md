@@ -119,7 +119,8 @@ pattern and `--workspace` export so the editor works for them too. Map 2 and the
 | `parks_nassau.geojson` | Nassau County parks layer alone (input to `parks.geojson`): `pkname`, `owner` (NC county, TOH Town of Hempstead, …), `facilitytype` (PK park, PS preserve), `acreage` |
 | `ref_places.geojson` | Census places (CDPs, villages) near 11710: `NAME` |
 | `ref_county_subdivisions.geojson` | Nassau towns and cities: `NAME` (Hempstead, Oyster Bay, …) |
-| `ref_water.geojson` | Area water near 11710: `FULLNAME` |
+| `ref_water.geojson` | Census TIGER area water near 11710: `FULLNAME` (input to step 47) |
+| `water.geojson` | Water the maps draw: TIGER plus USGS NHD canals and creeks TIGER lacks (step 47): `FULLNAME`, `MTFCC`, `source` |
 | `ref_roads.geojson` | Primary `S1100` and secondary `S1200` roads near 11710: `FULLNAME`, `MTFCC` |
 | `ref_states.geojson`, `ref_counties.geojson` | Cartographic boundaries for insets |
 | `ref_lirr_network.geojson`, `ref_lirr_stations.geojson` | Whole LIRR network and every station (`name`) |
